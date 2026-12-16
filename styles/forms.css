@@ -1,0 +1,217 @@
+/* Forms */
+.form-shell {
+  max-width: 980px;
+  margin: var(--space-8) auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-shell .page-section {
+  margin: 0;
+  max-width: none;
+}
+
+.page-section form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field-grid,
+.ticket-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+label,
+fieldset legend {
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='date'],
+input[type='number'],
+textarea {
+  width: 100%;
+  border: 1px solid #8797ac;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font:
+    600 0.98rem 'Inter Variable',
+    system-ui,
+    sans-serif;
+  padding: var(--space-4) var(--space-4);
+  box-shadow: inset 0 1px 0 rgba(15, 23, 42, 0.04);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus {
+  border-color: rgba(37, 99, 235, 0.55);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+input[type='radio'] {
+  width: auto;
+  accent-color: var(--primary);
+  margin-right: var(--space-2);
+}
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-soft);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+
+fieldset legend {
+  padding: 0 var(--space-1);
+}
+
+.radio-row {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.ticket-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-soft);
+  border-radius: var(--radius-md);
+}
+
+.ticket-row label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ticket-row small {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ticket-row input {
+  text-align: center;
+}
+
+.ticket-summary-grid p {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #fff;
+  padding: var(--space-4);
+  box-shadow: var(--shadow-soft);
+}
+
+.helper-note,
+.success-message,
+.error-message {
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.helper-note {
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.success-message {
+  color: var(--success);
+  background: rgba(21, 128, 61, 0.1);
+  border: 1px solid rgba(21, 128, 61, 0.2);
+}
+
+.error-message,
+.error-text {
+  color: var(--danger);
+}
+
+.error-message {
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.18);
+}
+
+/* Auth */
+.auth-card {
+  max-width: 560px;
+  margin: 2.5rem auto;
+}
+
+.auth-card .page-section {
+  max-width: none;
+  margin: 0;
+}
+
+.auth-card h1 {
+  font-size: clamp(2rem, 5vw, 3.1rem);
+}
+
+.meta-card {
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  padding: var(--space-4);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.field-grid > * {
+  min-width: 0;
+}
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.error-text {
+  font-size: 0.875rem;
+}
+
+/* Form controls must remain usable when the shared layout narrows. */
+@media (max-width: 768px) {
+  .field-grid,
+  .ticket-field-grid {
+    grid-template-columns: 1fr;
+  }
+  .ticket-row {
+    grid-template-columns: minmax(0, 1fr) minmax(76px, 100px);
+  }
+}
+
+@media (max-width: 360px) {
+  .ticket-row {
+    grid-template-columns: 1fr;
+  }
+}

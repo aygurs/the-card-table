@@ -1,0 +1,110 @@
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+}
+
+body {
+  color: var(--text);
+  font-family:
+    'Inter Variable',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  background:
+    radial-gradient(circle at 7% 10%, rgba(37, 99, 235, 0.12), transparent 24rem),
+    radial-gradient(circle at 90% 2%, rgba(245, 158, 11, 0.12), transparent 20rem),
+    linear-gradient(180deg, #f8fbff 0%, #f8fafc 48%, #eef3f9 100%);
+  min-height: 100vh;
+  padding-bottom: 4rem;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 72%);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* Shared page width; specialised layouts set a narrower maximum. */
+main {
+  width: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+}
+
+/* Typography */
+h1,
+h2,
+h3,
+h4 {
+  color: inherit;
+  line-height: 1.16;
+}
+
+h1 {
+  font-size: clamp(2.3rem, 6vw, 5.1rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+h2 {
+  font-size: clamp(1.5rem, 3vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+h3 {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+h4 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+p {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+a {
+  color: inherit;
+}
+
+/* Accessibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(245, 158, 11, 0.65);
+  outline-offset: 3px;
+}

@@ -1,2 +1,11 @@
 node_modules/
-database.db
+.next/
+out/
+.env*
+!.env.local.example
+database.db*
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+e2e-test.db*

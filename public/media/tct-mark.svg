@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>The Card Table</title>
+  <g transform="rotate(-9 32 32)">
+    <rect x="12" y="7" width="40" height="50" rx="8" fill="#0f172a"/>
+    <path d="m32 18 4 9 10 1.1-7.5 6.5 2.2 9.4-8.7-5-8.7 5 2.2-9.4-7.5-6.5 10-1.1Z" fill="#fbbf24"/>
+  </g>
+</svg>

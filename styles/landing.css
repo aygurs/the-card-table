@@ -1,0 +1,126 @@
+/* Hero — Landing Page */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
+  align-items: center;
+  gap: clamp(var(--space-8), 5vw, 4rem);
+  padding: clamp(var(--space-12), 7vw, 6.5rem) 0 2.5rem;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.hero-copy p {
+  max-width: 680px;
+  font-size: 1.12rem;
+}
+
+.hero-actions,
+.card-actions,
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.hero-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 64, 175, 0.95)), var(--ink);
+  color: #fff;
+  padding: var(--space-5);
+  box-shadow: var(--shadow);
+}
+
+.hero-panel::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20% auto auto;
+  width: 20rem;
+  height: 20rem;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.28);
+}
+
+.hero-panel-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dashboard-preview {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.08);
+  padding: var(--space-4);
+  backdrop-filter: blur(12px);
+}
+
+.preview-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin-bottom: var(--space-4);
+}
+
+.preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--ink);
+  padding: var(--space-5);
+  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.18);
+}
+
+.preview-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.preview-meta span {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-soft);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.preview-meta strong {
+  display: block;
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+
+.feature-grid {
+  margin-top: var(--space-6);
+}
+.preview-meta {
+  margin-top: var(--space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.index-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.index-card > a {
+  margin-top: auto;
+}
