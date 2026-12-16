@@ -1,102 +1,194 @@
-# The Card Table
+<div align="center">
+  <img src="./public/media/tct-mark.svg" alt="The Card Table logo" width="88" />
 
-A full-stack event management platform for trading card communities. Organisers can create and publish events, manage ticket categories and inspect bookings. Attendees can browse upcoming events and reserve tickets without creating an account.
+  <h1>The Card Table</h1>
+
+  <p><strong>A full-stack event platform for trading card communities.</strong></p>
+
+  <p>Organise tournaments, manage ticket availability and discover local card game events.</p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-0f172a?style=flat-square&amp;logo=nextdotjs&amp;logoColor=white" alt="Next.js" />
+    <img src="https://img.shields.io/badge/React-0f172a?style=flat-square&amp;logo=react&amp;logoColor=61dafb" alt="React" />
+    <img src="https://img.shields.io/badge/TypeScript-0f172a?style=flat-square&amp;logo=typescript&amp;logoColor=3178c6" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/SQLite-0f172a?style=flat-square&amp;logo=sqlite&amp;logoColor=93c5fd" alt="SQLite" />
+    <img src="https://img.shields.io/badge/GSAP-0f172a?style=flat-square&amp;logo=gsap&amp;logoColor=fbbf24" alt="GSAP" />
+  </p>
+
+  <p>
+    <a href="#features">Features</a> ·
+    <a href="#under-the-hood">Under the hood</a> ·
+    <a href="#getting-started">Getting started</a> ·
+    <a href="#testing">Testing</a>
+  </p>
+</div>
+
+---
+
+## Overview
+
+The Card Table brings event organisers and trading card players together in one place. Organisers can create events, manage ticket allocations and monitor bookings, while attendees can discover upcoming tournaments, trade nights and meetups without needing an account.
+
+Originally built as a university full-stack project using Express and EJS, the application has since been rebuilt with Next.js and TypeScript. The refactor focused on improving the user experience, component architecture, accessibility and reliability of the booking system.
+
+## Features
+
+| Organisers | Attendees |
+| :--- | :--- |
+| Register and sign in to a protected dashboard | Browse upcoming published events |
+| Create, edit, publish and delete events | View event information and ticket availability |
+| Save unfinished events as drafts | Reserve tickets without creating an account |
+| Configure ticket quantities and prices | Select multiple ticket categories |
+| Set optional free-entry age limits for children | Receive immediate booking confirmation |
+| Monitor ticket sales and remaining availability | See open, sold-out and completed event states |
+
+The interface supports desktop and mobile layouts, keyboard navigation, session-aware menus and reduced-motion preferences.
+
+## Under the hood
+
+### Booking integrity
+
+A central challenge in the project is ensuring two people cannot reserve the same last available ticket.
+
+The booking system uses an isolated SQLite transaction to check availability, prevent duplicate bookings, update ticket stock and save the reservation as a single operation. If any database operation fails, the transaction is rolled back.
+
+The server also prevents organisers from reducing ticket allocations below the number already reserved and rejects bookings for events that are no longer open.
+
+### Authentication and validation
+
+- Passwords are hashed with bcrypt.
+- Organiser sessions use encrypted cookies via iron-session.
+- Event management actions enforce ownership checks on the server.
+- Zod validates event details, prices, ticket quantities and attendee information.
+- Parameterised SQL queries and database constraints help protect data integrity.
+
+### Frontend engineering
+
+The UI uses reusable React components, CSS Modules and shared design tokens. GSAP and Lenis provide subtle page and scroll animations, with native scrolling retained for touch devices.
 
 ## Tech stack
 
-- Next.js (App Router), React and TypeScript
-- CSS Modules and shared CSS design tokens
-- GSAP and Lenis for subtle motion and smooth desktop scrolling
-- SQLite using the `sqlite` and `sqlite3` packages
-- iron-session, bcryptjs and Zod
-- Vitest, Playwright, ESLint and Prettier
+| Layer | Technologies |
+| :--- | :--- |
+| Frontend | Next.js App Router, React, TypeScript |
+| Styling | CSS Modules, CSS design tokens, Inter |
+| Animation | GSAP, ScrollTrigger, Lenis |
+| Backend | Next.js Server Actions, Node.js |
+| Database | SQLite, SQL |
+| Authentication & validation | iron-session, bcryptjs, Zod |
+| Testing | Vitest, Playwright |
+| Code quality | ESLint, Prettier, TypeScript |
 
-## Run locally
+## Getting started
 
-Use Node.js 20.19 or later (Node.js 22 LTS recommended).
+**Requirements:** Node.js 20.19 or later (Node.js 22 recommended) and npm.
 
-1. Install dependencies:
+From the project root:
 
-   ```sh
-   npm ci
-   ```
+### 1. Install dependencies
 
-2. Copy `.env.local.example` to `.env.local`. Generate a private random session secret using:
-
-   ```sh
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
-
-   Set `SESSION_SECRET` to that value. Do not commit the secret.
-
-3. Initialise the SQLite database:
-
-   ```sh
-   npm run build-db
-   ```
-
-4. Start the development server:
-
-   ```sh
-   npm run dev
-   ```
-
-Open http://localhost:3000, create an organiser account and publish an event to try the attendee booking flow.
-
-For a production build, run `npm run build` followed by `npm start`. Production session cookies require HTTPS outside localhost. SQLite needs a persistent writable filesystem; the app is not designed for an ephemeral serverless database file.
-
-### Upgrading from the original project
-
-The archive intentionally excludes your original `database.db`, `.env.local`, Git repository and generated files. The original archive is unchanged.
-
-If you want to keep your existing accounts/events, back up your original database and copy a **copy** of it into this project before running `npm run build-db`. The script uses `CREATE TABLE IF NOT EXISTS` and creates indexes without dropping data. New table constraints apply to newly created databases; existing legacy tables are not rebuilt automatically. If duplicate legacy bookings prevent the unique index from being created, inspect and reconcile the duplicates before proceeding. Never delete your original database to resolve the migration.
-
-## Structure
-
-```text
-app/                  Next.js routes and layouts
-  attendee/           Public event listing and booking
-  organiser/          Authentication and organiser dashboard
-components/           Shared headers, cards and forms
-  ui/                 Buttons, fields, feedback and page heroes
-lib/                  Database, session, server actions, validation and types
-styles/               Design tokens and shared layout styles
-public/media/         Original visual assets
-tests/                Vitest integration and Playwright journey tests
-db_schema.sql         Database schema and indexes
-init-db.mjs            Database initialisation
+```bash
+npm ci
 ```
 
-Component-specific styles live alongside their components. The shared style files contain cross-page layout and surface rules, rather than individual page overrides.
+### 2. Configure the environment
 
-## Quality checks
+Copy `.env.local.example` to `.env.local`.
 
-```sh
+Generate a random session secret:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Paste the generated value into `.env.local`:
+
+```env
+SESSION_SECRET=your_generated_secret
+```
+
+Keep this file private and never commit it to GitHub.
+
+### 3. Initialise the database
+
+```bash
+npm run build-db
+```
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+Visit [localhost:3000](http://localhost:3000), create an organiser account and publish your first event to try the booking flow.
+
+<details>
+<summary><strong>Using an existing database</strong></summary>
+
+Back up your existing `database.db` and copy it into the project before initialising the database. The initialization script creates missing tables and indexes without dropping existing data. New table constraints are applied to newly created databases; existing legacy tables are not automatically rebuilt. If legacy duplicate bookings prevent the unique index from being created, reconcile them on a copy of the database first.
+
+Never delete your original database to resolve a migration.
+
+</details>
+
+## Project structure
+
+```text
+the-card-table/
+├── app/
+│   ├── attendee/          # Public events and booking pages
+│   └── organiser/         # Authentication and event management
+├── components/            # Reusable UI, layouts and forms
+├── lib/                   # Server actions, database and validation
+├── styles/                # Shared design tokens and global styles
+├── public/media/          # Logo and favicon
+├── tests/                 # Integration and end-to-end tests
+├── db_schema.sql          # Database schema and indexes
+└── init-db.mjs            # Database initialisation
+```
+
+## Testing
+
+The project uses Vitest for integration testing and Playwright for end-to-end user journeys.
+
+| Integration tests | End-to-end tests |
+| :--- | :--- |
+| Invalid event and booking inputs | Account registration and login |
+| Concurrent bookings for the last ticket | Event creation, editing and booking |
+| Duplicate booking prevention | Session-aware navigation and logout |
+| Expired events and ticket stock validation | Empty database and responsive layouts |
+| Transaction rollback | Smooth scrolling and reduced motion |
+
+Run the quality checks:
+
+```bash
 npm run lint
 npm run typecheck
 npm test
-npm run build
 ```
 
-The Vitest tests use a temporary database and cover validation, concurrent bookings, duplicate bookings, expired events, ticket stock and transaction rollback.
+Run browser tests:
 
-To run the Chromium end-to-end tests:
-
-```sh
+```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright starts its own development server on port 3100 and uses a fresh temporary SQLite database. Your normal development database is not touched.
+Tests use isolated, temporary SQLite databases rather than your normal development database.
 
-## Notes
+## Deployment
 
-- Ticket prices are displayed in GBP; this project reserves tickets rather than processing payments.
-- Events are considered completed after their event date, using the Europe/London calendar date.
-- Free child tickets use an inclusive maximum age from 0 to 17.
-- Event creation and editing validate inputs on the server. Booking and stock updates share an isolated SQLite transaction.
-- The site is a portfolio/demo application; production deployment would additionally need rate limiting, a cancellation/refund workflow, privacy and retention rules, and operational monitoring.
+```bash
+npm run build
+npm start
+```
 
-## Author
+The application requires a persistent, writable filesystem for SQLite, a private session secret and HTTPS for production session cookies outside localhost. It is not designed to store its database on an ephemeral serverless filesystem.s
 
-Created by Aydin Gursoy.
+---
+
+<div align="center">
+  <p>Developed by <strong>Aydin Gursoy</strong></p>
+  <a href="https://github.com/aygurs">GitHub</a> · <a href="https://aydev.site">Portfolio</a>
+</div>
