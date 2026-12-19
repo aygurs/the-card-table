@@ -2,7 +2,7 @@
 
 import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
-import { withTransaction } from '@/lib/db'
+import { withTransaction, queryOne, execute } from '@/lib/db'
 import { TICKET_TYPES, ticketsLeft, today } from '@/lib/tickets'
 import type { Event, BookingState } from '@/lib/types'
 
@@ -36,9 +36,11 @@ export async function bookEventAction(
 
   try {
     const result = await withTransaction<BookingState>(async (db) => {
-      const event = await db.get<Event>('SELECT * FROM events WHERE event_id = ? AND is_published = 1', [
-        eventId,
-      ])
+      const event = await queryOne<Event>(
+        db,
+        'SELECT * FROM events WHERE event_id = ? AND is_published = 1',
+        [eventId],
+      )
       if (!event || event.date_of_event < today())
         return { values, error: 'This event is no longer open for booking.' }
 
@@ -52,31 +54,36 @@ export async function bookEventAction(
       }
 
       // Match previously stored emails case-insensitively, including older databases.
-      let attendee = await db.get<{ attendee_id: number }>(
+      let attendee = await queryOne<{ attendee_id: number }>(
+        db,
         'SELECT attendee_id FROM attendees WHERE email = ? COLLATE NOCASE',
         [data.email],
       )
       if (!attendee) {
-        const inserted = await db.run('INSERT INTO attendees (name, email) VALUES (?, ?)', [
+        const inserted = await execute(db, 'INSERT INTO attendees (name, email) VALUES (?, ?)', [
           data.name,
           data.email,
         ])
-        attendee = { attendee_id: inserted.lastID! }
+        if (inserted.lastInsertRowid === undefined) throw new Error('Attendee ID was not returned.')
+        attendee = { attendee_id: Number(inserted.lastInsertRowid) }
       }
-      const existing = await db.get(
+      const existing = await queryOne(
+        db,
         'SELECT booking_id FROM bookings WHERE attendee_id = ? AND event_id = ?',
         [attendee.attendee_id, eventId],
       )
       if (existing)
         return { values, error: 'A booking has already been made for this event using this email address.' }
 
-      await db.run(
+      await execute(
+        db,
         `UPDATE events SET adult_sold = adult_sold + ?, child_sold = child_sold + ?,
           senior_sold = senior_sold + ?, student_sold = student_sold + ?, disabled_sold = disabled_sold + ?
           WHERE event_id = ?`,
         [data.adultQty, data.childQty, data.seniorQty, data.studentQty, data.disabledQty, eventId],
       )
-      await db.run(
+      await execute(
+        db,
         `INSERT INTO bookings (attendee_id, event_id, adult_qty, child_qty, senior_qty, student_qty, disabled_qty)
           VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [

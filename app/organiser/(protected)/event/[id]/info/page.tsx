@@ -1,9 +1,10 @@
+import type { Metadata } from 'next'
 import { TICKET_TYPES, formatPrice } from '@/lib/tickets'
 import PageHero from '@/components/ui/PageHero'
 import StatCard from '@/components/ui/StatCard'
 import { notFound } from 'next/navigation'
-import { getDb } from '@/lib/db'
-import { getSession } from '@/lib/session'
+import { getDb, queryOne } from '@/lib/db'
+import { requireOrganiserSession } from '@/lib/session'
 import type { Event } from '@/lib/types'
 
 type Props = {
@@ -11,12 +12,14 @@ type Props = {
 }
 
 // Read-only ticket performance summary for an organiser's event
+export const metadata: Metadata = { title: 'Event summary' }
+
 export default async function EventInfoPage({ params }: Props) {
   const { id } = await params
-  const session = await getSession()
-  const db = await getDb()
+  const session = await requireOrganiserSession()
+  const db = getDb()
 
-  const event = await db.get<Event>('SELECT * FROM events WHERE event_id = ? AND organiser_id = ?', [
+  const event = await queryOne<Event>(db, 'SELECT * FROM events WHERE event_id = ? AND organiser_id = ?', [
     id,
     session.organiser_id,
   ])
@@ -34,7 +37,7 @@ export default async function EventInfoPage({ params }: Props) {
   }))
 
   return (
-    <main id="main-content" className="form-shell">
+    <main id="main-content" tabIndex={-1} className="form-shell">
       <PageHero
         title={event.event_name}
         description={
@@ -44,7 +47,10 @@ export default async function EventInfoPage({ params }: Props) {
         }
       >
         <div className="dashboard-stats">
-          <StatCard value="Tickets" label="Availability summary" />
+          <StatCard
+            value={ticketTypes.reduce((total, ticket) => total + ticket.sold, 0)}
+            label="Tickets booked"
+          />
           <StatCard value={event.event_location} label="Location" />
           <StatCard value={event.kids_go_free ? 'Yes' : 'No'} label="Kids go free" />
         </div>
@@ -55,9 +61,6 @@ export default async function EventInfoPage({ params }: Props) {
         <div className="field-panel">
           <p>
             <strong>Description:</strong> {event.event_description}
-          </p>
-          <p>
-            <strong>Location:</strong> {event.event_location}
           </p>
         </div>
       </section>

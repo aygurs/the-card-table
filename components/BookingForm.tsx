@@ -24,6 +24,9 @@ export default function BookingForm({ event }: { event: Event }) {
   return (
     <section className="page-section">
       <h2>Book your tickets</h2>
+      {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && (
+        <p>This is a portfolio demo. No payment is taken. Use fictional details when booking.</p>
+      )}
       <FeedbackMessage message={state.success} type="success" />
       {status.label !== 'Open' ? (
         <p>This event is {status.label.toLowerCase()}. Bookings are closed.</p>
@@ -35,7 +38,7 @@ export default function BookingForm({ event }: { event: Event }) {
             return (
               <div className="ticket-row" key={key}>
                 <div className="field-group">
-                  <label htmlFor={field}>{label} Tickets</label>
+                  <label htmlFor={field}>{label} tickets</label>
                   <small>
                     {formatPrice(event[`${key}_price`])} each · {left} left
                   </small>
@@ -77,7 +80,7 @@ export default function BookingForm({ event }: { event: Event }) {
           </div>
           <div className="field-grid">
             <FormField
-              label="Your Name"
+              label="Your name"
               id="name"
               name="name"
               type="text"
@@ -88,7 +91,7 @@ export default function BookingForm({ event }: { event: Event }) {
               required
             />
             <FormField
-              label="Your Email"
+              label="Your email"
               id="email"
               name="email"
               type="email"
@@ -100,7 +103,7 @@ export default function BookingForm({ event }: { event: Event }) {
             />
           </div>
           <div className="form-actions">
-            <SubmitButton>Confirm Booking</SubmitButton>
+            <SubmitButton>Confirm booking</SubmitButton>
             <p>
               <strong>Total: {formatPrice(total)}</strong>
             </p>

@@ -11,12 +11,15 @@ import { LinkButton } from '@/components/ui/Button'
 export default function CreateAccountPage() {
   const [state, formAction] = useActionState(createAccountAction, {} as AuthState)
   return (
-    <main id="main-content" className="form-shell">
+    <main id="main-content" tabIndex={-1} className="form-shell">
       <PageHero
         title="Set up your organiser profile."
         description="Your event manager name and description will be shown to attendees on your event pages."
       />
       <section className="page-section">
+        {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && (
+          <p>This is a portfolio demo. Use fictional details and a password you do not use elsewhere.</p>
+        )}
         <form action={formAction}>
           <div className="field-grid">
             <FormField
@@ -37,15 +40,16 @@ export default function CreateAccountPage() {
               name="password"
               autoComplete="new-password"
               minLength={6}
+              aria-describedby="password-help"
               error={state.errors?.password?.[0]}
               required
             />
           </div>
-          <p className="helper-note">
+          <p className="helper-note" id="password-help">
             Password must contain at least six characters, one uppercase letter and one number.
           </p>
           <FormField
-            label="Event Manager Name"
+            label="Event manager name"
             id="eventName"
             name="eventName"
             type="text"
@@ -55,7 +59,7 @@ export default function CreateAccountPage() {
             required
           />
           <FormField
-            label="Event Manager Description"
+            label="Event manager description"
             id="eventDesc"
             name="eventDesc"
             multiline
@@ -65,7 +69,7 @@ export default function CreateAccountPage() {
             required
           />
           <div className="form-actions">
-            <SubmitButton>Create Account</SubmitButton>
+            <SubmitButton>Create account</SubmitButton>
             <LinkButton href="/organiser/login" variant="secondary">
               I already have an account
             </LinkButton>

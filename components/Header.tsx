@@ -12,14 +12,8 @@ export default async function Header() {
     <header className="site-header">
       <nav className="site-nav" aria-label="Main navigation">
         <Link className="site-logo" href="/" aria-label="The Card Table home">
-          <Image
-            unoptimized
-            priority
-            src="/media/tct-logo-refresh.svg"
-            alt="The Card Table"
-            width="240"
-            height="60"
-          />
+          <Image unoptimized priority src="/media/tct-mark.svg" alt="" width={48} height={48} />
+          <span>The Card Table</span>
         </Link>
         <ul className="site-nav-list">
           <li>

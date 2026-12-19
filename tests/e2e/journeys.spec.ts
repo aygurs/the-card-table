@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 
 test('public events have an empty state on a fresh database', async ({ page }) => {
   await page.goto('/')
@@ -33,6 +34,10 @@ test('organiser can create and edit an event, and an attendee can book it', asyn
   await page.getByRole('button', { name: 'Login' }).click()
   await expect(page).toHaveURL(/organiser\/home/)
   const nav = page.getByRole('navigation')
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze())
+      .violations,
+  ).toEqual([])
   await expect(nav.getByRole('link', { name: 'Organiser home' })).toBeVisible()
   await nav.getByRole('link', { name: 'Home', exact: true }).click()
   await expect(page).toHaveURL(/\/$/)
@@ -70,6 +75,10 @@ test('organiser can create and edit an event, and an attendee can book it', asyn
     .click()
   await expect(page).toHaveURL(/attendee\/event\//)
   await expect(page.getByRole('heading', { name: 'Book your tickets' })).toBeVisible()
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze())
+      .violations,
+  ).toEqual([])
   await page.setViewportSize({ width: 375, height: 812 })
   await page.evaluate(() => window.scrollTo(0, 0))
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)

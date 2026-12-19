@@ -7,7 +7,8 @@ export default function FormField({ label, error, id, multiline, ...props }: Pro
   const accessibility = {
     id,
     'aria-invalid': Boolean(error),
-    'aria-describedby': error ? `${id}-error` : undefined,
+    'aria-describedby':
+      [props['aria-describedby'], error && `${id}-error`].filter(Boolean).join(' ') || undefined,
   }
   return (
     <div className={styles.field}>

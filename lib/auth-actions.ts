@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import { redirect } from 'next/navigation'
 import bcrypt from 'bcryptjs'
-import { getDb } from '@/lib/db'
+import { getDb, queryOne, execute } from '@/lib/db'
 import { getSession } from '@/lib/session'
 
 // ============================================================
@@ -66,10 +66,11 @@ export async function createAccountAction(prevState: AuthState, formData: FormDa
   // Hash the password before storing it
   const hashedPassword = await bcrypt.hash(password, 10)
 
-  const db = await getDb()
+  const db = getDb()
 
   try {
-    await db.run(
+    await execute(
+      db,
       'INSERT INTO organisers (username, password, event_manager_name, event_manager_desc) VALUES (?, ?, ?, ?)',
       [username, hashedPassword, eventName, eventDesc],
     )
@@ -107,16 +108,16 @@ export async function loginAction(prevState: AuthState, formData: FormData): Pro
 
   const { username, password } = result.data
 
-  const db = await getDb()
+  const db = getDb()
 
   // Look up the organiser by username
-  const organiser = await db.get<{
+  const organiser = await queryOne<{
     organiser_id: number
     username: string
     password: string
     event_manager_name: string
     event_manager_desc: string
-  }>('SELECT * FROM organisers WHERE username = ?', [username])
+  }>(db, 'SELECT * FROM organisers WHERE username = ?', [username])
 
   if (!organiser) {
     return { error: 'Invalid username or password.', formData: { username } }

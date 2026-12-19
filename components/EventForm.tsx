@@ -22,7 +22,7 @@ export default function EventForm({ event }: { event?: Event }) {
       <form action={formAction}>
         <div className="field-panel">
           <FormField
-            label="Event Name"
+            label="Event name"
             id="name"
             name="name"
             type="text"
@@ -31,7 +31,7 @@ export default function EventForm({ event }: { event?: Event }) {
             required
           />
           <FormField
-            label="Event Description"
+            label="Event description"
             id="description"
             name="description"
             multiline
@@ -41,7 +41,7 @@ export default function EventForm({ event }: { event?: Event }) {
           />
           <div className="field-grid">
             <FormField
-              label="Date of Event"
+              label="Date of event"
               id="date"
               name="date"
               type="date"
@@ -49,7 +49,7 @@ export default function EventForm({ event }: { event?: Event }) {
               required
             />
             <FormField
-              label="Location of Event"
+              label="Location of event"
               id="location"
               name="location"
               type="text"
@@ -69,7 +69,7 @@ export default function EventForm({ event }: { event?: Event }) {
         <div className="ticket-field-grid">
           {TICKET_TYPES.map(({ key, label }) => (
             <fieldset key={key}>
-              <legend>{label} Tickets</legend>
+              <legend>{label} tickets</legend>
               <FormField
                 label="Quantity"
                 id={`${key}Qty`}
@@ -145,7 +145,7 @@ export default function EventForm({ event }: { event?: Event }) {
             Publish
           </SubmitButton>
           <SubmitButton name="action" value="draft" variant="secondary">
-            Save as Draft
+            Save as draft
           </SubmitButton>
         </div>
       </form>

@@ -1,16 +1,20 @@
+import type { Metadata } from 'next'
 import { TICKET_TYPES } from '@/lib/tickets'
-import { getDb } from '@/lib/db'
-import { getSession } from '@/lib/session'
+import { getDb, queryAll } from '@/lib/db'
+import { requireOrganiserSession } from '@/lib/session'
 import type { Event } from '@/lib/types'
 import EventCard from '@/components/EventCard'
 import PageHero from '@/components/ui/PageHero'
 import StatCard from '@/components/ui/StatCard'
 import { LinkButton } from '@/components/ui/Button'
 
+export const metadata: Metadata = { title: 'Organiser dashboard' }
+
 export default async function OrgHomePage() {
-  const session = await getSession()
-  const db = await getDb()
-  const events = await db.all<Event[]>(
+  const session = await requireOrganiserSession()
+  const db = getDb()
+  const events = await queryAll<Event>(
+    db,
     'SELECT * FROM events WHERE organiser_id = ? ORDER BY date_of_event ASC',
     [session.organiser_id],
   )
@@ -21,7 +25,7 @@ export default async function OrgHomePage() {
     0,
   )
   return (
-    <main id="main-content">
+    <main id="main-content" tabIndex={-1}>
       <PageHero
         title={`Welcome back, ${session.username}.`}
         description={

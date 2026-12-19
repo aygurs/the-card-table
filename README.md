@@ -42,7 +42,7 @@ Originally built as a university full-stack project using Express and EJS, the a
 | Set optional free-entry age limits for children | Receive immediate booking confirmation |
 | Monitor ticket sales and remaining availability | See open, sold-out and completed event states |
 
-The interface supports desktop and mobile layouts, keyboard navigation, session-aware menus and reduced-motion preferences.
+The interface supports desktop and mobile layouts, keyboard navigation, session-aware menus and reduced-motion preferences. Public pages include canonical metadata, a sitemap, robots rules and a social preview image.
 
 ## Under the hood
 
@@ -50,7 +50,7 @@ The interface supports desktop and mobile layouts, keyboard navigation, session-
 
 A central challenge in the project is ensuring two people cannot reserve the same last available ticket.
 
-The booking system uses an isolated SQLite transaction to check availability, prevent duplicate bookings, update ticket stock and save the reservation as a single operation. If any database operation fails, the transaction is rolled back.
+The booking system uses an isolated libSQL write transaction to check availability, prevent duplicate bookings, update ticket stock and save the reservation as a single operation. If any database operation fails, the transaction is rolled back.
 
 The server also prevents organisers from reducing ticket allocations below the number already reserved and rejects bookings for events that are no longer open.
 
@@ -74,7 +74,7 @@ The UI uses reusable React components, CSS Modules and shared design tokens. GSA
 | Styling | CSS Modules, CSS design tokens, Inter |
 | Animation | GSAP, ScrollTrigger, Lenis |
 | Backend | Next.js Server Actions, Node.js |
-| Database | SQLite, SQL |
+| Database | SQLite / Turso via libSQL, SQL |
 | Authentication & validation | iron-session, bcryptjs, Zod |
 | Testing | Vitest, Playwright |
 | Code quality | ESLint, Prettier, TypeScript |
@@ -175,7 +175,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Tests use isolated, temporary SQLite databases rather than your normal development database.
+Tests use isolated, temporary SQLite databases rather than your normal development database, even when Turso credentials are present in your local environment. Playwright also scans public pages with axe for WCAG 2.1 AA accessibility issues.
 
 ## Deployment
 
@@ -184,7 +184,48 @@ npm run build
 npm start
 ```
 
-The application requires a persistent, writable filesystem for SQLite, a private session secret and HTTPS for production session cookies outside localhost. It is not designed to store its database on an ephemeral serverless filesystem.s
+### Vercel + Turso (public demo)
+
+The same Next.js application runs locally or on Vercel. No separate API server is necessary.
+
+```text
+Browser → Next.js (Vercel) → @libsql/client → Turso
+                         ↘ local SQLite during development
+```
+
+1. Create an empty database at [Turso](https://turso.tech/) and obtain its database URL and a database auth token.
+2. On your computer, add the following to a private `.env.local` (keep your existing session secret):
+
+   ```dotenv
+   TURSO_DATABASE_URL=libsql://your-database.turso.io
+   TURSO_AUTH_TOKEN=your-private-token
+   ```
+
+3. Run `npm run build-db` **once against the new database** to create the schema and indexes. It is safe to repeat, but it is not a data migration or a destructive reset. You can temporarily remove the Turso variables afterwards to resume local SQLite development.
+4. Push the source to GitHub. Import the repository into [Vercel](https://vercel.com/) and select the Next.js preset. Use the default install and build commands. Do not run schema setup on every Vercel build.
+5. In **Settings → Environment Variables**, set:
+
+   | Variable | Value |
+   | :--- | :--- |
+   | `SESSION_SECRET` | A new random secret (at least 32 characters) |
+   | `TURSO_DATABASE_URL` | Turso database URL |
+   | `TURSO_AUTH_TOKEN` | Database auth token (server-only) |
+   | `SITE_URL` | Your public HTTPS URL (optional; Vercel's production domain is the fallback) |
+   | `NEXT_PUBLIC_DEMO_MODE` | `true` for a public portfolio demo |
+
+6. Deploy and verify registration, login, event publishing and guest bookings. Add the URL to this README once confirmed.
+
+Use a separate Turso database and secret for preview deployments, or disable previews until one is configured. Do not give preview builds write access to production data. On Vercel, missing Turso credentials fail explicitly rather than silently creating an ephemeral database.
+
+The database layer uses the local file when both Turso values are omitted and the app is not deployed on Vercel. The `DATABASE_PATH` override remains available for local development. Local and remote databases are independent; existing local data is not automatically uploaded. Start with an empty demo database unless you intentionally migrate a sanitised backup.
+
+The demo setting displays clear notices on the homepage, account registration and booking form. This is not a production ticketing service; never use it to collect real attendee details or take payments. Add persistent rate limiting, abuse moderation and data retention controls before a broader public launch.
+
+The GitHub Actions workflow runs linting, type checking, integration tests, a production build and Playwright checks. Vercel handles deployment via Git integration; configure required status checks if you want to gate deployments.
+
+### Self-hosting locally
+
+Without Turso credentials, production mode still supports a persistent local SQLite file on a traditional Node.js host. Set a private session secret, initialise the database and serve over HTTPS.
 
 ---
 

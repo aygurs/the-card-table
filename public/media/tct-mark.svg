@@ -2,6 +2,6 @@
   <title>The Card Table</title>
   <g transform="rotate(-9 32 32)">
     <rect x="12" y="7" width="40" height="50" rx="8" fill="#0f172a"/>
-    <path d="m32 18 4 9 10 1.1-7.5 6.5 2.2 9.4-8.7-5-8.7 5 2.2-9.4-7.5-6.5 10-1.1Z" fill="#fbbf24"/>
+    <path d="m32 18 4 9 10 1.1-7.5 6.5 2.2 9.4-8.7-5-8.7 5 2.2-9.4-7.5-6.5 10-1.1Z" fill="#ffffff" stroke="#60a5fa" stroke-width="1.5" stroke-linejoin="round"/>
   </g>
 </svg>

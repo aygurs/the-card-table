@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { eventSchema } from '@/lib/event-validation'
 import { bookEventAction } from '@/lib/booking-actions'
 import { updateEventAction } from '@/lib/event-actions'
-import { getDb } from '@/lib/db'
+import { getDb, queryOne } from '@/lib/db'
 import type { Event } from '@/lib/types'
 import { eventStatus } from '@/lib/tickets'
 
@@ -58,17 +58,20 @@ let db: Awaited<ReturnType<typeof getDb>>
 
 beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), 'card-table-test-'))
+  vi.stubEnv('TURSO_DATABASE_URL', '')
+  vi.stubEnv('TURSO_AUTH_TOKEN', '')
+  vi.stubEnv('VERCEL', '')
   process.env.DATABASE_PATH = join(folder, 'test.db')
-  db = await getDb()
-  await db.exec(await readFile('db_schema.sql', 'utf8'))
-  await db.run(
+  db = getDb()
+  await db.executeMultiple(await readFile('db_schema.sql', 'utf8'))
+  await db.execute(
     "INSERT INTO organisers (username, password, event_manager_name, event_manager_desc) VALUES ('test','not-a-real-password','Test organiser','Test')",
   )
-  await db.run(
+  await db.execute(
     "INSERT INTO events (organiser_id,event_manager_name,event_name,event_description,event_location,date_of_event,is_published,adult_qty) VALUES (1,'Test','League night','Example','Milton Keynes',?,1,1)",
     [future],
   )
-  await db.run(
+  await db.execute(
     "INSERT INTO events (organiser_id,event_manager_name,event_name,event_description,event_location,date_of_event,is_published,adult_qty) VALUES (1,'Test','Second event','Example','Milton Keynes',?,1,5)",
     [future],
   )
@@ -78,6 +81,7 @@ afterAll(async () => {
   await db?.close()
   if (folder) await rm(folder, { recursive: true, force: true })
   delete process.env.DATABASE_PATH
+  vi.unstubAllEnvs()
 })
 
 describe('event validation', () => {
@@ -104,10 +108,13 @@ describe('booking and event integrity', () => {
       bookEventAction(1, {}, booking('two@example.com')),
     ])
     expect(results.filter((result) => result.success)).toHaveLength(1)
-    const event = await db.get<Event>('SELECT * FROM events WHERE event_id = 1')
+    expect(results.find((result) => !result.success)?.error).toMatch(/Not enough|no longer/)
+    const event = await queryOne<Event>(db, 'SELECT * FROM events WHERE event_id = 1')
     expect(event?.adult_sold).toBe(1)
     expect(eventStatus(event!).label).toBe('Sold out')
-    expect(await db.get('SELECT COUNT(*) AS count FROM bookings WHERE event_id = 1')).toEqual({ count: 1 })
+    expect(await queryOne(db, 'SELECT COUNT(*) AS count FROM bookings WHERE event_id = 1')).toEqual({
+      count: 1,
+    })
   })
 
   it('rejects duplicate bookings even with different email casing', async () => {
@@ -119,30 +126,41 @@ describe('booking and event integrity', () => {
     expect(
       (await bookEventAction(2, {}, booking('three@example.com', '-1'))).fieldErrors?.adultQty,
     ).toBeTruthy()
-    await db.run("UPDATE events SET date_of_event = '2000-01-01' WHERE event_id = 2")
+    await db.execute("UPDATE events SET date_of_event = '2000-01-01' WHERE event_id = 2")
     expect((await bookEventAction(2, {}, booking('four@example.com'))).error).toContain('no longer')
   })
 
   it('prevents decreasing sold quantities even on a draft', async () => {
-    await db.run('UPDATE events SET is_published = 0 WHERE event_id = 1')
+    await db.execute('UPDATE events SET is_published = 0 WHERE event_id = 1')
     const result = await updateEventAction(1, {}, form({ ...eventData, adultQty: '0', action: 'draft' }))
     expect(result.error).toContain('already sold')
   })
 
   it('rolls back sold counts if inserting the booking fails', async () => {
-    await db.run('UPDATE events SET date_of_event = ? WHERE event_id = 2', [future])
-    await db.exec(
+    await db.execute('UPDATE events SET date_of_event = ? WHERE event_id = 2', [future])
+    await db.executeMultiple(
       "CREATE TRIGGER fail_booking BEFORE INSERT ON bookings BEGIN SELECT RAISE(ABORT, 'test failure'); END;",
     )
     try {
       const result = await bookEventAction(2, {}, booking('rollback@example.com'))
       expect(result.error).toBeTruthy()
-      expect(await db.get('SELECT adult_sold FROM events WHERE event_id = 2')).toEqual({ adult_sold: 1 })
+      expect(await queryOne(db, 'SELECT adult_sold FROM events WHERE event_id = 2')).toEqual({
+        adult_sold: 1,
+      })
       expect(
-        await db.get("SELECT attendee_id FROM attendees WHERE email = 'rollback@example.com'"),
+        await queryOne(db, "SELECT attendee_id FROM attendees WHERE email = 'rollback@example.com'"),
       ).toBeUndefined()
     } finally {
-      await db.exec('DROP TRIGGER fail_booking')
+      await db.executeMultiple('DROP TRIGGER fail_booking')
     }
+  })
+  it('enforces foreign keys and cascades event deletion to bookings', async () => {
+    await expect(
+      db.execute('INSERT INTO bookings (attendee_id,event_id) VALUES (99999,99999)'),
+    ).rejects.toThrow()
+    await db.execute('DELETE FROM events WHERE event_id = 2')
+    expect(await queryOne(db, 'SELECT COUNT(*) AS count FROM bookings WHERE event_id = 2')).toEqual({
+      count: 0,
+    })
   })
 })

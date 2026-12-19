@@ -21,25 +21,9 @@ body {
     -apple-system,
     BlinkMacSystemFont,
     sans-serif;
-  background:
-    radial-gradient(circle at 7% 10%, rgba(37, 99, 235, 0.12), transparent 24rem),
-    radial-gradient(circle at 90% 2%, rgba(245, 158, 11, 0.12), transparent 20rem),
-    linear-gradient(180deg, #f8fbff 0%, #f8fafc 48%, #eef3f9 100%);
+  background: var(--bg);
   min-height: 100vh;
   padding-bottom: 4rem;
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 72%);
 }
 
 ::selection {
@@ -63,20 +47,20 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(2.3rem, 6vw, 5.1rem);
-  font-weight: 800;
+  font-size: clamp(2.2rem, 5.2vw, 4.6rem);
+  font-weight: 700;
   letter-spacing: -0.045em;
 }
 
 h2 {
   font-size: clamp(1.5rem, 3vw, 2.35rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
 h3 {
   font-size: 1.2rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 h4 {
@@ -93,7 +77,7 @@ p {
 
 strong {
   color: var(--ink);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 a {
@@ -104,7 +88,16 @@ a {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid rgba(245, 158, 11, 0.65);
+textarea:focus-visible,
+main:focus-visible {
+  outline: 3px solid var(--primary);
   outline-offset: 3px;
+}
+
+/* Keep keyboard-focused targets clear of the sticky navigation. */
+html {
+  scroll-padding-top: 6rem;
+}
+main:focus {
+  outline-offset: 4px;
 }

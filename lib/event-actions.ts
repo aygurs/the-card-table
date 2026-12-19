@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { getDb, withTransaction } from '@/lib/db'
+import { getDb, withTransaction, queryOne, execute } from '@/lib/db'
 import { getSession } from '@/lib/session'
 import { eventSchema } from '@/lib/event-validation'
 import { TICKET_TYPES, today } from '@/lib/tickets'
@@ -33,7 +33,8 @@ export async function createEventAction(
   formData: FormData,
 ): Promise<EventFormState> {
   const session = await getSession()
-  if (!session.organiser_id) return validationError(formData, 'Please log in again.')
+  const organiserId = session.organiser_id
+  if (!organiserId) return validationError(formData, 'Please log in again.')
 
   const parsed = eventSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return validationError(formData, parsed.error.issues[0].message)
@@ -42,14 +43,16 @@ export async function createEventAction(
   const now = today()
 
   try {
-    const db = await getDb()
-    const organiser = await db.get<{ event_manager_name: string }>(
+    const db = getDb()
+    const organiser = await queryOne<{ event_manager_name: string }>(
+      db,
       'SELECT event_manager_name FROM organisers WHERE organiser_id = ?',
-      [session.organiser_id],
+      [organiserId],
     )
     if (!organiser) return validationError(formData, 'Organiser profile not found. Please log in again.')
 
-    await db.run(
+    await execute(
+      db,
       `INSERT INTO events (
         organiser_id, event_name, event_description, event_location, date_of_event,
         kids_go_free, free_kids_age_limit, is_published, date_published, date_created,
@@ -58,7 +61,7 @@ export async function createEventAction(
         event_manager_name
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
-        session.organiser_id,
+        organiserId,
         data.name,
         data.description,
         data.location,
@@ -95,7 +98,8 @@ export async function updateEventAction(
   formData: FormData,
 ): Promise<EventFormState> {
   const session = await getSession()
-  if (!session.organiser_id) return validationError(formData, 'Please log in again.')
+  const organiserId = session.organiser_id
+  if (!organiserId) return validationError(formData, 'Please log in again.')
 
   const parsed = eventSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return validationError(formData, parsed.error.issues[0].message)
@@ -105,10 +109,11 @@ export async function updateEventAction(
 
   try {
     const result = await withTransaction(async (db) => {
-      const existing = await db.get<Event>('SELECT * FROM events WHERE event_id = ? AND organiser_id = ?', [
-        eventId,
-        session.organiser_id,
-      ])
+      const existing = await queryOne<Event>(
+        db,
+        'SELECT * FROM events WHERE event_id = ? AND organiser_id = ?',
+        [eventId, organiserId],
+      )
       if (!existing) return 'Event not found or you do not have permission to edit it.'
 
       for (const { key, label } of TICKET_TYPES) {
@@ -117,7 +122,8 @@ export async function updateEventAction(
         }
       }
 
-      await db.run(
+      await execute(
+        db,
         `UPDATE events SET event_name = ?, event_description = ?, event_location = ?, date_of_event = ?,
           kids_go_free = ?, free_kids_age_limit = ?, is_published = ?, date_published = ?, date_last_modified = ?,
           adult_qty = ?, adult_price = ?, senior_qty = ?, senior_price = ?, child_qty = ?, child_price = ?,
@@ -144,7 +150,7 @@ export async function updateEventAction(
           data.disabledQty,
           data.disabledPrice,
           eventId,
-          session.organiser_id,
+          organiserId,
         ],
       )
       return null
@@ -165,14 +171,15 @@ export async function deleteEventAction(
   _formData: FormData,
 ): Promise<EventFormState> {
   const session = await getSession()
-  if (!session.organiser_id) return { error: 'Please log in again.' }
+  const organiserId = session.organiser_id
+  if (!organiserId) return { error: 'Please log in again.' }
   try {
-    const db = await getDb()
-    const result = await db.run('DELETE FROM events WHERE event_id = ? AND organiser_id = ?', [
+    const db = getDb()
+    const result = await execute(db, 'DELETE FROM events WHERE event_id = ? AND organiser_id = ?', [
       eventId,
-      session.organiser_id,
+      organiserId,
     ])
-    if (!result.changes) return { error: 'Event not found or you do not have permission to delete it.' }
+    if (!result.rowsAffected) return { error: 'Event not found or you do not have permission to delete it.' }
   } catch (error) {
     return { error: databaseError(error) }
   }

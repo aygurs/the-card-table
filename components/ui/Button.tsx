@@ -10,16 +10,24 @@ type LinkButtonProps = {
   children: ReactNode
   variant?: Variant
   current?: boolean
+  ariaLabel?: string
 }
 
 export function Button({ variant = 'primary', className = '', ...props }: ButtonProps) {
-  return <button {...props} className={`${styles.button} ${styles[variant] ?? ''} ${className}`.trim()} />
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`${styles.button} ${styles[variant] ?? ''} ${className}`.trim()}
+    />
+  )
 }
 
-export function LinkButton({ href, children, variant = 'primary', current }: LinkButtonProps) {
+export function LinkButton({ href, children, variant = 'primary', current, ariaLabel }: LinkButtonProps) {
   return (
     <Link
       href={href}
+      aria-label={ariaLabel}
       aria-current={current ? 'page' : undefined}
       className={`${styles.button} ${styles[variant] ?? ''}`}
     >

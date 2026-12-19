@@ -10,7 +10,7 @@ import { LinkButton } from '@/components/ui/Button'
 export default function LoginPage() {
   const [state, formAction] = useActionState(loginAction, {} as AuthState)
   return (
-    <main id="main-content" className="auth-card">
+    <main id="main-content" tabIndex={-1} className="auth-card">
       <section className="page-section">
         <h1>Log in to your dashboard.</h1>
         <p>Manage published events, edit drafts and update your organiser profile.</p>

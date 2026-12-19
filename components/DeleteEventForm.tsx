@@ -15,7 +15,7 @@ export default function DeleteEventForm({ eventId }: { eventId: number }) {
         if (!confirm('Delete this event and its bookings? This cannot be undone.')) e.preventDefault()
       }}
     >
-      <SubmitButton variant="danger">Delete Event</SubmitButton>
+      <SubmitButton variant="danger">Delete event</SubmitButton>
       <FeedbackMessage message={state.error} />
     </form>
   )

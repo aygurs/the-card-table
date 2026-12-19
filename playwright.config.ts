@@ -16,11 +16,14 @@ export default defineConfig({
       : undefined,
   },
   webServer: {
-    command: `npm run build-db && npm run dev -- --port ${port} --hostname 127.0.0.1`,
+    command: `npm run build-db && npm run ${process.env.TEST_PRODUCTION ? 'start' : 'dev'} -- --port ${port} --hostname 127.0.0.1`,
     url: baseURL,
     timeout: 120000,
     reuseExistingServer: false,
     env: {
+      TURSO_DATABASE_URL: '',
+      TURSO_AUTH_TOKEN: '',
+      VERCEL: '',
       SESSION_SECRET: randomBytes(32).toString('hex'),
       DATABASE_PATH: join(tmpdir(), `tct-e2e-${randomBytes(8).toString('hex')}.db`),
     },

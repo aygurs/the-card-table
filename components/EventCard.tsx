@@ -38,10 +38,18 @@ export default function EventCard({ event, organiser = false }: { event: Event; 
       <div className="card-actions">
         {organiser && (
           <>
-            <LinkButton href={`/organiser/event/${event.event_id}/edit`} variant="secondary">
+            <LinkButton
+              href={`/organiser/event/${event.event_id}/edit`}
+              variant="secondary"
+              ariaLabel={`Edit ${event.event_name}`}
+            >
               Edit
             </LinkButton>
-            <LinkButton href={`/organiser/event/${event.event_id}/info`} variant="secondary">
+            <LinkButton
+              href={`/organiser/event/${event.event_id}/info`}
+              variant="secondary"
+              ariaLabel={`Info for ${event.event_name}`}
+            >
               Info
             </LinkButton>
           </>
