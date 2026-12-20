@@ -3,16 +3,19 @@
 
   <h1>The Card Table</h1>
 
-  <p><strong>A full-stack event platform for trading card communities.</strong></p>
-
-  <p>Organise tournaments, manage ticket availability and discover local card game events.</p>
+  <p>A place to organise and discover trading card game events.</p>
 
   <p>
     <img src="https://img.shields.io/badge/Next.js-0f172a?style=flat-square&amp;logo=nextdotjs&amp;logoColor=white" alt="Next.js" />
     <img src="https://img.shields.io/badge/React-0f172a?style=flat-square&amp;logo=react&amp;logoColor=61dafb" alt="React" />
     <img src="https://img.shields.io/badge/TypeScript-0f172a?style=flat-square&amp;logo=typescript&amp;logoColor=3178c6" alt="TypeScript" />
     <img src="https://img.shields.io/badge/SQLite-0f172a?style=flat-square&amp;logo=sqlite&amp;logoColor=93c5fd" alt="SQLite" />
-    <img src="https://img.shields.io/badge/GSAP-0f172a?style=flat-square&amp;logo=gsap&amp;logoColor=fbbf24" alt="GSAP" />
+    <img src="https://img.shields.io/badge/Turso-0f172a?style=flat-square&amp;logo=turso&amp;logoColor=4ff8d2" alt="Turso" />
+    <img src="https://img.shields.io/badge/GSAP-0f172a?style=flat-square&amp;logo=gsap&amp;logoColor=white" alt="GSAP" />
+  </p>
+
+  <p>
+    <a href="https://the-card-table-rouge.vercel.app/"><strong>Explore the live demo ↗</strong></a>
   </p>
 
   <p>
@@ -25,110 +28,136 @@
 
 ---
 
-## Overview
+## About the project
 
-The Card Table brings event organisers and trading card players together in one place. Organisers can create events, manage ticket allocations and monitor bookings, while attendees can discover upcoming tournaments, trade nights and meetups without needing an account.
+The Card Table started out as a full-stack project for my Computer Science degree, originally built with Express, EJS and SQLite. I've since revisited it and rebuilt the application with Next.js and TypeScript.
 
-Originally built as a university full-stack project using Express and EJS, the application has since been rebuilt with Next.js and TypeScript. The refactor focused on improving the user experience, component architecture, accessibility and reliability of the booking system.
+The idea is quite simple. If you're running a Pokémon tournament, a Magic: The Gathering meetup or just a local trading card night, you should be able to organise the event and manage tickets without having to set up a website of your own. Players can browse events and reserve tickets without needing to create an account.
+
+When I came back to this project, I wanted to improve more than just the way it looked. I also spent time making the code easier to maintain, improving accessibility, adding automated tests and making the booking system more reliable.
+
+## Live demo
+
+You can try it out at **[the-card-table-rouge.vercel.app](https://the-card-table-rouge.vercel.app/)**.
+
+The demo runs on Vercel and uses a Turso database, so accounts, events and bookings can persist between visits. Feel free to create an organiser account, publish a fictional event and try booking a ticket from the attendee side.
+
+Please use made-up details when exploring the demo. It isn't a real ticketing service and doesn't take payments.
 
 ## Features
 
-| Organisers | Attendees |
-| :--- | :--- |
-| Register and sign in to a protected dashboard | Browse upcoming published events |
-| Create, edit, publish and delete events | View event information and ticket availability |
-| Save unfinished events as drafts | Reserve tickets without creating an account |
-| Configure ticket quantities and prices | Select multiple ticket categories |
-| Set optional free-entry age limits for children | Receive immediate booking confirmation |
-| Monitor ticket sales and remaining availability | See open, sold-out and completed event states |
+### For organisers
 
-The interface supports desktop and mobile layouts, keyboard navigation, session-aware menus and reduced-motion preferences. Public pages include canonical metadata, a sitemap, robots rules and a social preview image.
+- Create an account and sign in to your own dashboard.
+- Create, edit, publish and delete events, or save them as drafts.
+- Set up different ticket types, prices and quantities.
+- Set an optional age limit for free entry for children.
+- Keep track of bookings and how many tickets are left.
+
+### For players
+
+- Browse published events and see which ones still have tickets available.
+- View event details and choose from the available ticket types.
+- Reserve tickets without creating an account.
+- Get a booking confirmation straight away.
+
+The UI works on both desktop and mobile, with keyboard navigation, visible focus styles, session-aware navigation and support for reduced motion. Public pages also have SEO metadata, a sitemap and a robots file.
 
 ## Under the hood
 
-### Booking integrity
+### What happens when two people book the last ticket?
 
-A central challenge in the project is ensuring two people cannot reserve the same last available ticket.
+This was an important part of getting the booking system right. Simply checking the number of tickets left isn't enough. Two people could see one ticket available at the same time and both try to book it.
 
-The booking system uses an isolated libSQL write transaction to check availability, prevent duplicate bookings, update ticket stock and save the reservation as a single operation. If any database operation fails, the transaction is rolled back.
+The application uses a libSQL write transaction to check availability, prevent duplicate bookings, update ticket stock and save the reservation together. If something goes wrong, the transaction is rolled back so the database isn't left in an inconsistent state.
 
-The server also prevents organisers from reducing ticket allocations below the number already reserved and rejects bookings for events that are no longer open.
+There are also server-side checks to stop bookings for closed events and prevent organisers from reducing ticket allocations below the number already reserved.
 
-### Authentication and validation
+### Accounts and validation
 
-- Passwords are hashed with bcrypt.
-- Organiser sessions use encrypted cookies via iron-session.
-- Event management actions enforce ownership checks on the server.
-- Zod validates event details, prices, ticket quantities and attendee information.
-- Parameterised SQL queries and database constraints help protect data integrity.
+Organiser accounts use bcrypt to hash passwords and iron-session to manage sessions through encrypted cookies. The server checks that an organiser owns an event before allowing them to change it.
 
-### Frontend engineering
+Forms are validated on the server using Zod, and database queries are parameterised rather than built by concatenating user input.
 
-The UI uses reusable React components, CSS Modules and shared design tokens. GSAP and Lenis provide subtle page and scroll animations, with native scrolling retained for touch devices.
+### Frontend
+
+I've kept the frontend relatively simple with reusable React components, CSS Modules and shared CSS variables for colours, spacing and other design values. GSAP, ScrollTrigger and Lenis handle the page and scroll animations, with native scrolling on touch devices and reduced-motion support.
+
+### Database and hosting
+
+I wanted the project to be easy to run locally without needing a cloud account, while still having a working public demo. Using `@libsql/client` means the same application can use a local SQLite file during development or connect to Turso when deployed on Vercel.
+
+```text
+Browser → Next.js → @libsql/client → SQLite (local)
+                                   ↳ Turso (hosted)
+```
+
+There's no separate backend service to set up. The database access and server-side logic live within the Next.js application.
 
 ## Tech stack
 
-| Layer | Technologies |
+| Area | Tools |
 | :--- | :--- |
-| Frontend | Next.js App Router, React, TypeScript |
-| Styling | CSS Modules, CSS design tokens, Inter |
+| Frontend | Next.js (App Router), React, TypeScript |
+| Styling | CSS Modules, CSS variables, Inter |
 | Animation | GSAP, ScrollTrigger, Lenis |
 | Backend | Next.js Server Actions, Node.js |
-| Database | SQLite / Turso via libSQL, SQL |
-| Authentication & validation | iron-session, bcryptjs, Zod |
-| Testing | Vitest, Playwright |
+| Database | SQLite, Turso, @libsql/client |
+| Authentication and validation | iron-session, bcryptjs, Zod |
+| Testing | Vitest, Playwright, axe |
 | Code quality | ESLint, Prettier, TypeScript |
+| Hosting and CI | Vercel, GitHub Actions |
 
 ## Getting started
 
-**Requirements:** Node.js 20.19 or later (Node.js 22 recommended) and npm.
+You don't need a Turso or Vercel account to run the project locally.
 
-From the project root:
+You'll need Node.js 20.19 or newer (I recommend Node.js 22) and npm.
 
-### 1. Install dependencies
+### 1. Clone the project and install dependencies
 
 ```bash
+git clone https://github.com/aygurs/the-card-table.git
+cd the-card-table
 npm ci
 ```
 
-### 2. Configure the environment
+### 2. Set up your environment
 
-Copy `.env.local.example` to `.env.local`.
-
-Generate a random session secret:
+Copy `.env.local.example` to `.env.local` and generate a session secret:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Paste the generated value into `.env.local`:
+Add the result to your `.env.local` file:
 
-```env
+```dotenv
 SESSION_SECRET=your_generated_secret
 ```
 
-Keep this file private and never commit it to GitHub.
+For local development, that's all you need. Keep this file private and don't commit it to GitHub.
 
-### 3. Initialise the database
+### 3. Create the database
 
 ```bash
 npm run build-db
 ```
 
-### 4. Start the development server
+This sets up the tables and indexes in your local SQLite database.
+
+### 4. Start the app
 
 ```bash
 npm run dev
 ```
 
-Visit [localhost:3000](http://localhost:3000), create an organiser account and publish your first event to try the booking flow.
+Open [localhost:3000](http://localhost:3000), create an organiser account and publish your first event.
 
 <details>
-<summary><strong>Using an existing database</strong></summary>
+<summary>Already have a local database?</summary>
 
-Back up your existing `database.db` and copy it into the project before initialising the database. The initialization script creates missing tables and indexes without dropping existing data. New table constraints are applied to newly created databases; existing legacy tables are not automatically rebuilt. If legacy duplicate bookings prevent the unique index from being created, reconcile them on a copy of the database first.
-
-Never delete your original database to resolve a migration.
+Back up your existing `database.db` before initialising it. The setup script creates missing tables and indexes without dropping your data, but it doesn't rebuild older tables to apply new constraints. If an existing duplicate booking causes a unique index to fail, fix the duplicates on a copy of the database first. Keep the original backup.
 
 </details>
 
@@ -138,29 +167,31 @@ Never delete your original database to resolve a migration.
 the-card-table/
 ├── app/
 │   ├── attendee/          # Public events and booking pages
-│   └── organiser/         # Authentication and event management
-├── components/            # Reusable UI, layouts and forms
+│   └── organiser/         # Accounts and event management
+├── components/            # Shared UI and forms
 ├── lib/                   # Server actions, database and validation
-├── styles/                # Shared design tokens and global styles
-├── public/media/          # Logo and favicon
-├── tests/                 # Integration and end-to-end tests
-├── db_schema.sql          # Database schema and indexes
-└── init-db.mjs            # Database initialisation
+├── styles/                # Global styles and design variables
+├── public/media/          # Logo and other branding
+├── tests/                 # Integration and browser tests
+├── db_schema.sql          # Database tables and indexes
+└── init-db.mjs            # Database setup script
 ```
 
 ## Testing
 
-The project uses Vitest for integration testing and Playwright for end-to-end user journeys.
+I've added tests for the parts of the app where a bug is most likely to cause problems, particularly around bookings, authentication and ticket availability.
 
-| Integration tests | End-to-end tests |
+Vitest covers the server and database logic, while Playwright goes through the app in a browser in much the same way a user would.
+
+| Integration tests | Browser tests |
 | :--- | :--- |
-| Invalid event and booking inputs | Account registration and login |
-| Concurrent bookings for the last ticket | Event creation, editing and booking |
-| Duplicate booking prevention | Session-aware navigation and logout |
-| Expired events and ticket stock validation | Empty database and responsive layouts |
-| Transaction rollback | Smooth scrolling and reduced motion |
+| Invalid event and booking details | Registration and login |
+| Two users booking the last ticket | Creating and editing events |
+| Duplicate bookings | Attendee bookings |
+| Closed events and ticket stock | Navigation and logout |
+| Transaction rollback | Empty states, responsive layouts and reduced motion |
 
-Run the quality checks:
+To run the lint, TypeScript and integration checks:
 
 ```bash
 npm run lint
@@ -168,68 +199,70 @@ npm run typecheck
 npm test
 ```
 
-Run browser tests:
+To run the browser tests:
 
 ```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-Tests use isolated, temporary SQLite databases rather than your normal development database, even when Turso credentials are present in your local environment. Playwright also scans public pages with axe for WCAG 2.1 AA accessibility issues.
+The tests use their own temporary SQLite databases, even if you've configured Turso locally, so they don't modify your normal database. Playwright also uses axe to check public pages for common accessibility issues against WCAG 2.1 AA.
+
+GitHub Actions runs the quality checks, integration tests, production build and browser tests automatically.
 
 ## Deployment
+
+### Running a production build locally
 
 ```bash
 npm run build
 npm start
 ```
 
-### Vercel + Turso (public demo)
+### Hosting on Vercel with Turso
 
-The same Next.js application runs locally or on Vercel. No separate API server is necessary.
+This is how the live demo is hosted. If you want to deploy your own version, you can use the same setup.
 
-```text
-Browser → Next.js (Vercel) → @libsql/client → Turso
-                         ↘ local SQLite during development
-```
-
-1. Create an empty database at [Turso](https://turso.tech/) and obtain its database URL and a database auth token.
-2. On your computer, add the following to a private `.env.local` (keep your existing session secret):
+1. Create an empty database on [Turso](https://turso.tech/) and generate a database auth token with read and write access.
+2. Add the database credentials to your private local `.env.local`:
 
    ```dotenv
    TURSO_DATABASE_URL=libsql://your-database.turso.io
    TURSO_AUTH_TOKEN=your-private-token
    ```
 
-3. Run `npm run build-db` **once against the new database** to create the schema and indexes. It is safe to repeat, but it is not a data migration or a destructive reset. You can temporarily remove the Turso variables afterwards to resume local SQLite development.
-4. Push the source to GitHub. Import the repository into [Vercel](https://vercel.com/) and select the Next.js preset. Use the default install and build commands. Do not run schema setup on every Vercel build.
-5. In **Settings → Environment Variables**, set:
+3. Run `npm run build-db` to set up the remote database. You only need to initialise it once for the current schema, not on every deployment. This creates tables and indexes; it doesn't migrate existing local data.
+4. Push the project to GitHub and import the repository into [Vercel](https://vercel.com/). Select Next.js and leave the default build and install commands.
+5. Add the following environment variables in Vercel's project settings:
 
-   | Variable | Value |
+   | Variable | What to set |
    | :--- | :--- |
-   | `SESSION_SECRET` | A new random secret (at least 32 characters) |
-   | `TURSO_DATABASE_URL` | Turso database URL |
-   | `TURSO_AUTH_TOKEN` | Database auth token (server-only) |
+   | `SESSION_SECRET` | A random secret of at least 32 characters |
+   | `TURSO_DATABASE_URL` | Your Turso database URL |
+   | `TURSO_AUTH_TOKEN` | Your private Turso database token |
    | `SITE_URL` | Your public HTTPS URL (optional; Vercel's production domain is the fallback) |
-   | `NEXT_PUBLIC_DEMO_MODE` | `true` for a public portfolio demo |
+   | `NEXT_PUBLIC_DEMO_MODE` | `true` if you're hosting a portfolio demo |
 
-6. Deploy and verify registration, login, event publishing and guest bookings. Add the URL to this README once confirmed.
+6. Deploy and test registration, login, event creation and booking.
 
-Use a separate Turso database and secret for preview deployments, or disable previews until one is configured. Do not give preview builds write access to production data. On Vercel, missing Turso credentials fail explicitly rather than silently creating an ephemeral database.
+Once Vercel is connected to GitHub, pushes to the production branch (`main`) trigger new deployments automatically. GitHub Actions runs the CI checks separately; configure deployment checks if you want successful tests to be a requirement for deployment.
 
-The database layer uses the local file when both Turso values are omitted and the app is not deployed on Vercel. The `DATABASE_PATH` override remains available for local development. Local and remote databases are independent; existing local data is not automatically uploaded. Start with an empty demo database unless you intentionally migrate a sanitised backup.
+A few things worth knowing:
 
-The demo setting displays clear notices on the homepage, account registration and booking form. This is not a production ticketing service; never use it to collect real attendee details or take payments. Add persistent rate limiting, abuse moderation and data retention controls before a broader public launch.
+- Removing both Turso variables locally switches the app back to SQLite. You can also set `DATABASE_PATH` to use a different local database file.
+- Local and remote data are independent. The app won't automatically upload your local database to Turso.
+- On Vercel, missing Turso credentials cause an explicit error instead of falling back to a temporary database.
+- If you use preview deployments, give them a separate database and session secret rather than letting them write to production data.
 
-The GitHub Actions workflow runs linting, type checking, integration tests, a production build and Playwright checks. Vercel handles deployment via Git integration; configure required status checks if you want to gate deployments.
+You can also self-host the application on a traditional Node.js server with a persistent SQLite file, a private session secret and HTTPS.
 
-### Self-hosting locally
+### A note on the demo
 
-Without Turso credentials, production mode still supports a persistent local SQLite file on a traditional Node.js host. Set a private session secret, initialise the database and serve over HTTPS.
+This project is intended as a portfolio demonstration rather than a production ticketing platform. Demo mode displays notices so visitors know to use fictional details. Before opening it up for real events, I'd add persistent rate limiting, moderation and data retention controls.
 
 ---
 
 <div align="center">
-  <p>Developed by <strong>Aydin Gursoy</strong></p>
+  <p>Built by <strong>Aydin Gursoy</strong></p>
   <a href="https://github.com/aygurs">GitHub</a> · <a href="https://aydev.site">Portfolio</a>
 </div>
