@@ -38,6 +38,7 @@ fieldset legend {
   font-weight: 650;
 }
 
+input[type='search'],
 input[type='text'],
 input[type='email'],
 input[type='password'],
@@ -45,16 +46,13 @@ input[type='date'],
 input[type='number'],
 textarea {
   width: 100%;
-  border: 1px solid #8797ac;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
-  font:
-    600 0.98rem 'Inter Variable',
-    system-ui,
-    sans-serif;
-  padding: var(--space-4) var(--space-4);
-  box-shadow: inset 0 1px 0 rgba(15, 23, 42, 0.04);
+  font: 500 0.98rem var(--font-sans);
+  padding: var(--space-3) var(--space-4);
+  min-height: var(--control-height);
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
@@ -67,8 +65,7 @@ textarea {
 
 input:focus,
 textarea:focus {
-  border-color: rgba(37, 99, 235, 0.55);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  border-color: var(--focus);
 }
 
 input[type='radio'] {
@@ -126,7 +123,7 @@ fieldset legend {
 .ticket-summary-grid p {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--surface);
   padding: var(--space-4);
 }
 
@@ -144,8 +141,8 @@ fieldset legend {
 
 .success-message {
   color: var(--success);
-  background: rgba(21, 128, 61, 0.1);
-  border: 1px solid rgba(21, 128, 61, 0.2);
+  background: var(--success-bg);
+  border: 1px solid var(--success);
 }
 
 .error-message,
@@ -154,14 +151,14 @@ fieldset legend {
 }
 
 .error-message {
-  background: rgba(220, 38, 38, 0.08);
-  border: 1px solid rgba(220, 38, 38, 0.18);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger);
 }
 
 /* Auth */
 .auth-card {
   max-width: 560px;
-  margin: 2.5rem auto;
+  margin: var(--space-10) auto;
 }
 
 .auth-card .page-section {
@@ -211,4 +208,10 @@ textarea[aria-invalid='true'] {
   .ticket-row {
     grid-template-columns: 1fr;
   }
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }

@@ -1,10 +1,8 @@
 import type { Metadata } from 'next'
 import { canonical } from '@/lib/site'
-import { getDb, queryAll } from '@/lib/db'
-import type { Event } from '@/lib/types'
-import { today } from '@/lib/tickets'
-import EventCard from '@/components/EventCard'
-import PageHero from '@/components/ui/PageHero'
+import { findUpcomingEvents, searchTerm } from '@/lib/public-events'
+import EventSearch from '@/components/EventSearch'
+import PublicEventList from '@/components/PublicEventList'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
@@ -13,35 +11,28 @@ export const metadata: Metadata = {
   alternates: { canonical: canonical('/attendee/home') },
 }
 
-export default async function AttendeeHomePage() {
-  const db = getDb()
-  const events = await queryAll<Event>(
-    db,
-    'SELECT * FROM events WHERE is_published = 1 AND date_of_event >= ? ORDER BY date_of_event ASC',
-    [today()],
-  )
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+
+export default async function AttendeeHomePage({ searchParams }: Props) {
+  const params = await searchParams
+  const q = searchTerm(params.q)
+  const location = searchTerm(params.location)
+  const events = await findUpcomingEvents({ q, location })
+  const filtered = Boolean(q || location)
+
   return (
-    <main id="main-content" tabIndex={-1}>
-      <PageHero
-        title="Browse upcoming card events."
-        description="Find tournaments, trade nights and community meetups. Open an event to view details, check ticket availability and book your place."
-      />
-      <section className="section-toolbar">
-        <div className="toolbar-copy">
-          <div>
-            <h2>Available events</h2>
-          </div>
+    <main id="main-content" className="directory-page" tabIndex={-1}>
+      <header className="directory-intro">
+        <h1>Browse events</h1>
+        <p>Find tournaments, trade nights and community meetups.</p>
+      </header>
+      <EventSearch key={JSON.stringify([q, location])} q={q} location={location} />
+      <section className="upcoming-events" aria-labelledby="results-heading">
+        <div className="directory-heading">
+          <h2 id="results-heading">{filtered ? 'Search results' : 'Upcoming events'}</h2>
+          <p>{`${events.length} ${events.length === 1 ? 'event' : 'events'}`}</p>
         </div>
-      </section>
-      <section className="event-grid" aria-label="Upcoming events">
-        {events.length ? (
-          events.map((event) => <EventCard key={event.event_id} event={event} />)
-        ) : (
-          <div className="empty-state">
-            <h3>No events available right now.</h3>
-            <p>Check back later for new tournaments and trading card meetups.</p>
-          </div>
-        )}
+        <PublicEventList events={events} filtered={filtered} />
       </section>
     </main>
   )

@@ -6,17 +6,17 @@
   <p>A place to organise and discover trading card game events.</p>
 
   <p>
-    <img src="https://img.shields.io/badge/Next.js-0f172a?style=flat-square&amp;logo=nextdotjs&amp;logoColor=white" alt="Next.js" />
-    <img src="https://img.shields.io/badge/React-0f172a?style=flat-square&amp;logo=react&amp;logoColor=61dafb" alt="React" />
-    <img src="https://img.shields.io/badge/TypeScript-0f172a?style=flat-square&amp;logo=typescript&amp;logoColor=3178c6" alt="TypeScript" />
-    <img src="https://img.shields.io/badge/SQLite-0f172a?style=flat-square&amp;logo=sqlite&amp;logoColor=93c5fd" alt="SQLite" />
-    <img src="https://img.shields.io/badge/Turso-0f172a?style=flat-square&amp;logo=turso&amp;logoColor=4ff8d2" alt="Turso" />
-    <img src="https://img.shields.io/badge/GSAP-0f172a?style=flat-square&amp;logo=gsap&amp;logoColor=white" alt="GSAP" />
+    <img src="https://img.shields.io/badge/Next.js-111923?style=flat-square&amp;logo=nextdotjs&amp;logoColor=white" alt="Next.js" />
+    <img src="https://img.shields.io/badge/React-111923?style=flat-square&amp;logo=react&amp;logoColor=61dafb" alt="React" />
+    <img src="https://img.shields.io/badge/TypeScript-111923?style=flat-square&amp;logo=typescript&amp;logoColor=3178c6" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/SQLite-111923?style=flat-square&amp;logo=sqlite&amp;logoColor=93c5fd" alt="SQLite" />
+    <img src="https://img.shields.io/badge/Turso-111923?style=flat-square&amp;logo=turso&amp;logoColor=4ff8d2" alt="Turso" />
+    <img src="https://img.shields.io/badge/GSAP-111923?style=flat-square&amp;logo=gsap&amp;logoColor=white" alt="GSAP" />
   </p>
 
   <p>
     <a href="https://the-card-table-rouge.vercel.app/">
-      <img src="https://img.shields.io/badge/Explore%20the%20live%20demo-334BB5?style=for-the-badge&amp;logo=vercel&amp;logoColor=white" alt="Explore the live demo" />
+      <img src="https://img.shields.io/badge/Explore%20the%20live%20demo-2452E8?style=for-the-badge&amp;logo=vercel&amp;logoColor=white" alt="Explore the live demo" />
     </a>
   </p>
 
@@ -58,7 +58,8 @@ Please use made-up details when exploring the demo. It isn't a real ticketing se
 
 ### For players
 
-- Browse published events and see which ones still have tickets available.
+- Browse upcoming published events and see which ones still have tickets available.
+- Search by event name, description, organiser or location.
 - View event details and choose from the available ticket types.
 - Reserve tickets without creating an account.
 - Get a booking confirmation straight away.
@@ -83,7 +84,9 @@ Forms are validated on the server using Zod, and database queries are parameteri
 
 ### Frontend
 
-I've kept the frontend relatively simple with reusable React components, CSS Modules and shared CSS variables for colours, spacing and other design values. GSAP, ScrollTrigger and Lenis handle the page and scroll animations, with native scrolling on touch devices and reduced-motion support.
+The design takes inspiration from competitive trading card tournaments. I wanted it to feel like a place players would actually go to find events, so the homepage now leads with the game itself and shows real upcoming events.
+
+The dark navy palette, blue buttons, typography, spacing and radii all come from shared CSS design tokens in `styles/tokens.css`. The UI uses reusable React components and CSS Modules. The site uses real photographs compressed to WebP. The directory uses a shared tabletop-game photograph for simplicity. GSAP, ScrollTrigger and Lenis handle the page and scroll animations, with native scrolling on touch devices and reduced-motion support.
 
 ### Database and hosting
 
@@ -94,7 +97,14 @@ Browser → Next.js → @libsql/client → SQLite (local)
                                    ↳ Turso (hosted)
 ```
 
-There's no separate backend service to set up. The database access and server-side logic live within the Next.js application.
+There's no separate backend service to set up. The database access and server-side logic live within the Next.js application. Public search runs on the server using parameterised SQL and URL query parameters, so it's bookmarkable and doesn't require a separate search service. It only returns published upcoming events and works with the existing schema.
+
+### Photography
+
+Both photographs are by [2H Media](https://unsplash.com/@2hmedia), used under the [Unsplash License](https://unsplash.com/license).
+
+- [Player holding trading cards](https://unsplash.com/photos/a-person-sitting-at-a-table-using-a-cell-phone--iRcQ2CrR2Q) — homepage and social preview.
+- [Tabletop game in progress](https://unsplash.com/photos/two-people-playing-a-board-game-on-a-table-43AGGcjA5tA) — event list thumbnails.
 
 ## Tech stack
 
@@ -191,7 +201,7 @@ Vitest covers the server and database logic, while Playwright goes through the a
 | Two users booking the last ticket | Creating and editing events |
 | Duplicate bookings | Attendee bookings |
 | Closed events and ticket stock | Navigation and logout |
-| Transaction rollback | Empty states, responsive layouts and reduced motion |
+| Transaction rollback and public event search | Search, empty states, responsive layouts and reduced motion |
 
 To run the lint, TypeScript and integration checks:
 

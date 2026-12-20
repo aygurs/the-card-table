@@ -53,7 +53,7 @@ export default function MotionEffects() {
 
         // Only content groups below the fold reveal on scroll. Avoid animating
         // individual form fields, interactive controls or the sticky navigation.
-        const groups = main.querySelectorAll<HTMLElement>('.role-grid, .feature-grid')
+        const groups = main.querySelectorAll<HTMLElement>('.host-section')
         groups.forEach((group) => {
           if (group.getBoundingClientRect().top < window.innerHeight - 24) return
           gsap.fromTo(

@@ -8,6 +8,7 @@ import { updateEventAction } from '@/lib/event-actions'
 import { getDb, queryOne } from '@/lib/db'
 import type { Event } from '@/lib/types'
 import { eventStatus } from '@/lib/tickets'
+import { findUpcomingEvents, searchTerm } from '@/lib/public-events'
 
 vi.mock('server-only', () => ({}))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
@@ -98,6 +99,32 @@ describe('event validation', () => {
     { kidsFree: 'Y', freeAge: '99' },
   ])('rejects invalid values %j', (changes) => {
     expect(eventSchema.safeParse({ ...eventData, ...changes }).success).toBe(false)
+  })
+})
+
+describe('public event search', () => {
+  it('finds names, descriptions and locations case-insensitively', async () => {
+    expect(
+      (await findUpcomingEvents({ q: 'LEAGUE', location: 'milton' })).map((event) => event.event_name),
+    ).toEqual(['League night'])
+    expect(await findUpcomingEvents({ q: 'example' })).toHaveLength(2)
+    expect(await findUpcomingEvents({ location: 'Oxford' })).toHaveLength(0)
+    expect(await findUpcomingEvents({}, 1)).toHaveLength(1)
+  })
+
+  it('keeps drafts and past events private and treats special characters literally', async () => {
+    await db.execute('UPDATE events SET is_published = 0 WHERE event_id = 1')
+    await db.execute("UPDATE events SET date_of_event = '2000-01-01' WHERE event_id = 2")
+    try {
+      expect(await findUpcomingEvents()).toHaveLength(0)
+    } finally {
+      await db.execute('UPDATE events SET is_published = 1, date_of_event = ?', [future])
+    }
+    expect(await findUpcomingEvents({ q: '%' })).toHaveLength(0)
+    expect(await findUpcomingEvents({ q: "' OR 1=1 --" })).toHaveLength(0)
+    expect(searchTerm(['one', 'two'])).toBe('')
+    expect(searchTerm('  cards  ')).toBe('cards')
+    expect(searchTerm('a'.repeat(200))).toHaveLength(120)
   })
 })
 

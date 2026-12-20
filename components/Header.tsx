@@ -12,13 +12,10 @@ export default async function Header() {
     <header className="site-header">
       <nav className="site-nav" aria-label="Main navigation">
         <Link className="site-logo" href="/" aria-label="The Card Table home">
-          <Image unoptimized priority src="/media/tct-mark.svg" alt="" width={48} height={48} />
+          <Image unoptimized priority src="/media/tct-mark.svg" alt="" width={44} height={44} />
           <span>The Card Table</span>
         </Link>
         <ul className="site-nav-list">
-          <li>
-            <NavButton href="/">Home</NavButton>
-          </li>
           <li>
             <NavButton href="/attendee/home">Browse events</NavButton>
           </li>
@@ -37,7 +34,7 @@ export default async function Header() {
               </li>
             </>
           ) : (
-            <li>
+            <li className="nav-login">
               <NavButton href="/organiser/login">Organiser login</NavButton>
             </li>
           )}

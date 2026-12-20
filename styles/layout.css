@@ -1,267 +1,43 @@
-/* Stats Grid */
 .dashboard-stats {
-  width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
+  width: 100%;
 }
-
-.stat-card {
+.stat-card,
+.event-card,
+.page-section,
+.empty-state {
   border: 1px solid var(--line);
   background: var(--surface);
-  box-shadow: var(--shadow-soft);
   border-radius: var(--radius-md);
-  padding: var(--space-5);
 }
-
+.stat-card {
+  padding: var(--space-5);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .stat-card strong {
   display: block;
-  color: var(--ink);
-  font-size: 1.7rem;
-  line-height: 1;
+  font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+  line-height: 1.2;
   margin-bottom: var(--space-1);
 }
-
 .stat-card span {
   color: var(--muted);
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
 }
-
-/* Section Layout */
-.section-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-4);
-  margin: 2.5rem 0 var(--space-4);
-}
-
-.section-title p {
-  max-width: 620px;
-}
-
-.role-grid,
-.feature-grid,
-.event-grid,
-.ticket-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-  gap: var(--space-4);
-  align-items: stretch;
-}
-
-/* Shared card surface */
-.feature-card,
-.index-card,
-.event-card,
-.page-section {
-  position: relative;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
-  border-radius: var(--radius-lg);
-}
-
-.index-card,
-.feature-card {
-  padding: var(--space-6);
-}
-
-.index-card-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.index-card p {
-  margin: var(--space-2) 0 var(--space-4);
-}
-
-.feature-card p {
-  margin-top: var(--space-2);
-}
-
-/* Page Sections & Dashboard */
-.page-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  max-width: 960px;
-  margin: var(--space-8) auto;
-  padding: clamp(var(--space-6), 4vw, 2.5rem);
-}
-
-.dashboard-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  border-radius: var(--radius-lg);
-  margin: var(--space-8) 0 var(--space-5);
-  padding: clamp(var(--space-6), 4vw, 2.5rem);
-  color: #fff;
-  background: var(--ink);
-  box-shadow: var(--shadow);
-}
-
-.dashboard-hero h1,
-.dashboard-hero h2,
-.dashboard-hero p,
-.dashboard-hero strong {
-  color: #fff;
-}
-
-.dashboard-hero p {
-  color: rgba(255, 255, 255, 0.78);
-  max-width: 760px;
-}
-
-.dashboard-hero .dashboard-stats {
-  margin-top: var(--space-5);
-}
-
-.dashboard-hero .stat-card {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: none;
-}
-
-.dashboard-hero .stat-card strong,
-.dashboard-hero .stat-card span {
-  color: #fff;
-}
-
+.section-title,
 .section-toolbar {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: var(--space-4);
   margin: var(--space-8) 0 var(--space-4);
 }
-
-.section-toolbar h2,
-.section-toolbar h3 {
-  margin: 0;
-}
-
-.toolbar-copy {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-/* Event Cards */
-.event-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
-}
-
-.event-card header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-4);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--line);
-}
-
-.event-card p {
-  font-size: 0.95rem;
-}
-
-.event-meta-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.event-status {
-  display: inline-block;
-  color: #166534;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.event-status.draft {
-  color: #92400e;
-}
-.event-status.closed {
-  color: #475569;
-}
-
-.empty-state {
-  grid-column: 1 / -1;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  padding: var(--space-8);
-  text-align: center;
-}
-
-/* Responsive */
-@media (max-width: 900px) {
-  .hero {
-    grid-template-columns: 1fr;
-    padding-top: var(--space-8);
-  }
-
-  .field-grid,
-  .ticket-field-grid,
-  .dashboard-stats {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .site-nav {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .site-nav-list {
-    justify-content: center;
-    width: 100%;
-  }
-
-  .event-card header,
-  .section-title {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .ticket-row {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
-.dashboard-hero h1 {
-  font-size: clamp(1.8rem, 4.5vw, 3rem);
-}
-.dashboard-hero p {
-  color: var(--on-dark-muted);
-}
-.dashboard-hero .stat-card span {
-  opacity: 1;
-  color: var(--on-dark-muted);
-}
-.page-section > h1,
-.page-section > h2 {
-  margin: 0;
-}
-.form-shell .dashboard-hero {
-  margin: 0;
+.section-title p {
+  max-width: 620px;
 }
 .section-title > div,
 .event-card header > div {
@@ -271,66 +47,111 @@
   gap: var(--space-2);
   min-width: 0;
 }
-.stat-card,
-.event-card,
-.field-panel,
-fieldset,
+.event-grid,
+.ticket-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: var(--space-4);
+  align-items: stretch;
+}
+.page-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 960px;
+  margin: var(--space-8) auto;
+  padding: clamp(var(--space-4), 3vw, var(--space-10));
+}
+.dashboard-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-8) 0 var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+.dashboard-hero h1 {
+  font-size: clamp(1.8rem, 4.5vw, 3rem);
+}
+.dashboard-hero p {
+  max-width: 760px;
+}
+.dashboard-hero .dashboard-stats {
+  margin-top: var(--space-4);
+}
 .toolbar-copy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.event-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
   min-width: 0;
   overflow-wrap: anywhere;
 }
-h1,
-h2,
-h3,
-h4,
-p {
-  overflow-wrap: anywhere;
+.event-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+.event-card p {
+  font-size: 0.95rem;
+}
+.event-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 .event-card .card-actions {
   margin-top: auto;
 }
-
+.event-status {
+  display: inline-block;
+  color: var(--success);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.event-status.draft {
+  color: var(--warning);
+}
+.event-status.closed {
+  color: var(--muted);
+}
 .empty-state {
+  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
+  padding: var(--space-8);
+  text-align: center;
+}
+.form-shell .dashboard-hero {
+  margin: 0;
+}
+.page-section .section-title {
+  margin: var(--space-3) 0 0;
 }
 @media (max-width: 768px) {
-  .site-header {
-    position: static;
-  }
-  .site-nav-list {
-    flex-shrink: 1;
-    justify-content: center;
-  }
+  .section-title,
   .section-toolbar {
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
+    align-items: flex-start;
   }
   .page-section {
     padding: var(--space-4);
   }
-  .dashboard-hero {
-    padding: var(--space-4);
-  }
 }
-@media (min-width: 600px) and (max-width: 900px) {
+@media (max-width: 599px) {
   .dashboard-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
-}
-@media (max-width: 480px) {
-  .hero-panel {
-    padding: var(--space-3);
-  }
-  .preview-card {
-    padding: var(--space-3);
-  }
-}
-
-/* Avoid a large orphaned heading gap within forms. */
-.page-section .section-title {
-  margin: var(--space-3) 0 0;
 }
