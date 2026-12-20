@@ -15,7 +15,9 @@
   </p>
 
   <p>
-    <a href="https://the-card-table-rouge.vercel.app/"><strong>Explore the live demo ↗</strong></a>
+    <a href="https://the-card-table-rouge.vercel.app/">
+      <img src="https://img.shields.io/badge/Explore%20the%20live%20demo-334BB5?style=for-the-badge&amp;logo=vercel&amp;logoColor=white" alt="Explore the live demo" />
+    </a>
   </p>
 
   <p>
@@ -260,9 +262,6 @@ You can also self-host the application on a traditional Node.js server with a pe
 
 This project is intended as a portfolio demonstration rather than a production ticketing platform. Demo mode displays notices so visitors know to use fictional details. Before opening it up for real events, I'd add persistent rate limiting, moderation and data retention controls.
 
----
+## License
 
-<div align="center">
-  <p>Built by <strong>Aydin Gursoy</strong></p>
-  <a href="https://github.com/aygurs">GitHub</a> · <a href="https://aydev.site">Portfolio</a>
-</div>
+No licence file is currently included in the project.
