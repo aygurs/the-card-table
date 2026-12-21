@@ -78,7 +78,7 @@ There are also server-side checks to stop bookings for closed events and prevent
 
 ### Accounts and validation
 
-Organiser accounts use bcrypt to hash passwords and iron-session to manage sessions through encrypted cookies. The server checks that an organiser owns an event before allowing them to change it.
+Organiser accounts use bcrypt to hash passwords and iron-session to manage sessions through encrypted cookies. The server checks that an organiser owns an event before allowing them to change it. Event pages, search and the dashboard read the current organiser profile from the database, so changes to the profile apply to existing events too. The session only needs the organiser ID. The existing event organiser-name snapshot column remains for compatibility with earlier SQLite and Turso databases; event reads use the organiser profile instead, so no schema migration is needed.
 
 Forms are validated on the server using Zod, and database queries are parameterised rather than built by concatenating user input.
 
@@ -200,8 +200,8 @@ Vitest covers the server and database logic, while Playwright goes through the a
 | Invalid event and booking details | Registration and login |
 | Two users booking the last ticket | Creating and editing events |
 | Duplicate bookings | Attendee bookings |
-| Closed events and ticket stock | Navigation and logout |
-| Transaction rollback and public event search | Search, empty states, responsive layouts and reduced motion |
+| Closed events, ticket stock and owner-only changes | Navigation, profile updates and logout |
+| Transaction rollback, profile queries and public event search | Search, private drafts, deletion, responsive layouts and reduced motion |
 
 To run the lint, TypeScript and integration checks:
 

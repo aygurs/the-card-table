@@ -1,10 +1,12 @@
 'use server'
 
 import { z } from 'zod'
-import { revalidatePath } from 'next/cache'
+import { revalidateEventPages } from '@/lib/revalidate-events'
+import { readFormValues } from '@/lib/form-values'
+import { findPublishedEvent } from '@/lib/events'
 import { withTransaction, queryOne, execute } from '@/lib/db'
 import { TICKET_TYPES, ticketsLeft, today } from '@/lib/tickets'
-import type { Event, BookingState } from '@/lib/types'
+import type { FormState } from '@/lib/types'
 
 const quantity = z.coerce.number().int().min(0).max(100000)
 const bookingSchema = z.object({
@@ -19,14 +21,10 @@ const bookingSchema = z.object({
 
 export async function bookEventAction(
   eventId: number,
-  _prevState: BookingState,
+  _prevState: FormState,
   formData: FormData,
-): Promise<BookingState> {
-  const values = Object.fromEntries(
-    [...formData.entries()].filter(
-      (entry): entry is [string, string] => typeof entry[1] === 'string' && !entry[0].startsWith('$ACTION'),
-    ),
-  )
+): Promise<FormState> {
+  const values = readFormValues(formData)
   const parsed = bookingSchema.safeParse(values)
   if (!parsed.success) return { values, fieldErrors: parsed.error.flatten().fieldErrors }
   const data = parsed.data
@@ -35,12 +33,8 @@ export async function bookEventAction(
   }
 
   try {
-    const result = await withTransaction<BookingState>(async (db) => {
-      const event = await queryOne<Event>(
-        db,
-        'SELECT * FROM events WHERE event_id = ? AND is_published = 1',
-        [eventId],
-      )
+    const result = await withTransaction<FormState>(async (db) => {
+      const event = await findPublishedEvent(eventId, db)
       if (!event || event.date_of_event < today())
         return { values, error: 'This event is no longer open for booking.' }
 
@@ -98,12 +92,7 @@ export async function bookEventAction(
       )
       return { success: 'Your booking was successful!' }
     })
-    if (result.success) {
-      revalidatePath('/attendee/home')
-      revalidatePath(`/attendee/event/${eventId}`)
-      revalidatePath('/organiser/home')
-      revalidatePath(`/organiser/event/${eventId}/info`)
-    }
+    if (result.success) revalidateEventPages(eventId)
     return result
   } catch (error) {
     console.error('Booking failed:', error)

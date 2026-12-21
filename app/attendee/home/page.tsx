@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { canonical } from '@/lib/site'
-import { findUpcomingEvents, searchTerm } from '@/lib/public-events'
+import { findUpcomingEvents, searchTerm } from '@/lib/events'
 import EventSearch from '@/components/EventSearch'
 import PublicEventList from '@/components/PublicEventList'
 

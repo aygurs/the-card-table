@@ -5,9 +5,8 @@ import { eventStatus, formatDate } from '@/lib/tickets'
 import PageHero from '@/components/ui/PageHero'
 import StatCard from '@/components/ui/StatCard'
 import { notFound } from 'next/navigation'
-import { getDb, queryOne } from '@/lib/db'
+import { findPublishedEvent } from '@/lib/events'
 import BookingForm from '@/components/BookingForm'
-import type { Event } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,10 +14,7 @@ type Props = {
   params: Promise<{ id: string }>
 }
 
-const findEvent = cache((id: string) => {
-  if (!/^\d+$/.test(id)) return Promise.resolve(undefined)
-  return queryOne<Event>(getDb(), 'SELECT * FROM events WHERE event_id = ? AND is_published = 1', [id])
-})
+const findEvent = cache((id: string) => findPublishedEvent(id))
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
@@ -61,6 +57,9 @@ export default async function AttendeeEventPage({ params }: Props) {
         <div className="field-panel">
           <p>
             <strong>Description:</strong> {event.event_description}
+          </p>
+          <p>
+            <strong>About the organiser:</strong> {event.event_manager_desc}
           </p>
           <p>
             <strong>Date published:</strong> {formatDate(event.date_published)}

@@ -41,9 +41,11 @@ test('landing page stays within the mobile viewport', async ({ page }) => {
   }
 })
 
-test('organiser can publish a draft, edit and view an event, and an attendee can book it', async ({
+test('organiser can manage events and profile details, and an attendee can book a ticket', async ({
   page,
 }) => {
+  test.setTimeout(60000)
+  page.setDefaultTimeout(10000)
   const username = 'user' + Date.now().toString().slice(-10)
   const eventName = 'League ' + username
   await page.goto('/organiser/create-account')
@@ -55,6 +57,9 @@ test('organiser can publish a draft, edit and view an event, and an attendee can
   await expect(page.getByRole('status')).toContainText('Account created')
   await page.goto('/organiser/login')
   await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password').fill('WrongPass123')
+  await page.getByRole('button', { name: 'Login' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Invalid username or password' })).toBeVisible()
   await page.getByLabel('Password').fill('TestPass123')
   await page.getByRole('button', { name: 'Login' }).click()
   await expect(page).toHaveURL(/organiser\/home/)
@@ -101,6 +106,12 @@ test('organiser can publish a draft, edit and view an event, and an attendee can
   const deleteBox = await draft.getByRole('button', { name: 'Delete event' }).boundingBox()
   expect(editBox!.y).toBeLessThan(publishBox!.y)
   expect(publishBox!.y).toBeCloseTo(deleteBox!.y, 0)
+  const editHref = await draft.getByRole('link', { name: 'Edit' }).getAttribute('href')
+  const eventId = editHref!.split('/').at(-2)
+  const publicHref = `/attendee/event/${eventId}`
+  await page.goto(publicHref)
+  await expect(page.getByRole('heading', { name: 'Page not found.' })).toBeVisible()
+  await page.goto('/organiser/home')
   await draft.getByRole('button', { name: 'Publish' }).click()
   await expect(
     page
@@ -109,12 +120,21 @@ test('organiser can publish a draft, edit and view an event, and an attendee can
       .filter({ hasText: eventName }),
   ).toBeVisible()
   await expect(draft).toHaveCount(0)
+  await page.goto('/organiser/site-settings')
+  const newHost = 'Updated host ' + username
+  const newDescription = 'Updated community description'
+  await page.getByLabel('Event Manager Name').fill(newHost)
+  await page.getByLabel('Event Manager Description').fill(newDescription)
+  await page.getByRole('button', { name: 'Save Changes' }).click()
+  await expect(page).toHaveURL(/organiser\/home/)
+  await expect(page.getByText(newDescription)).toBeVisible()
+  await expect(page.getByRole('article').filter({ hasText: eventName })).toContainText(newHost)
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.setViewportSize({ width: 375, height: 812 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/')
-  await page.getByLabel('Event or game').fill(eventName)
+  await page.getByLabel('Event or game').fill(newHost)
   await page.getByLabel('Location', { exact: true }).fill('Milton Keynes')
   await page.getByRole('button', { name: 'Search' }).click()
   await expect(page).toHaveURL(/attendee\/home\?/)
@@ -133,6 +153,7 @@ test('organiser can publish a draft, edit and view an event, and an attendee can
   expect(viewBox!.y).toBeCloseTo(deletePublished!.y, 0)
   await card.getByRole('link', { name: 'Info for' }).click()
   await expect(page.getByRole('heading', { name: 'Tickets summary' })).toBeVisible()
+  await expect(page.getByText(newHost)).toBeVisible()
   await page.getByRole('link', { name: 'Back to organiser home' }).click()
   await expect(page).toHaveURL(/organiser\/home/)
   await card.getByRole('link', { name: 'Edit' }).click()
@@ -148,6 +169,8 @@ test('organiser can publish a draft, edit and view an event, and an attendee can
     .click()
   await expect(page).toHaveURL(/attendee\/event\//)
   await expect(page.getByRole('heading', { name: 'Book your tickets' })).toBeVisible()
+  await expect(page.getByText(`Organised by ${newHost}`)).toBeVisible()
+  await expect(page.getByText(newDescription, { exact: false })).toBeVisible()
   expect(
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze())
       .violations,
@@ -165,6 +188,14 @@ test('organiser can publish a draft, edit and view an event, and an attendee can
   await page.getByRole('button', { name: 'Confirm Booking' }).click()
   await expect(page.getByRole('status')).toContainText('successful')
   await expect(page.getByText('£5.00 each · 1 left')).toBeVisible()
+  await page.getByRole('navigation').getByRole('link', { name: 'Organiser home' }).click()
+  await expect(card).toBeVisible()
+  page.once('dialog', (dialog) => dialog.accept())
+  await card.getByRole('button', { name: 'Delete event' }).click()
+  await expect(card).toHaveCount(0)
+  await page.goto(publicHref)
+  await expect(page.getByRole('heading', { name: 'Page not found.' })).toBeVisible()
+  await page.goto('/organiser/home')
   await page.getByRole('navigation').getByRole('button', { name: 'Log out' }).click()
   await expect(page).toHaveURL(/organiser\/login/)
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Organiser login' })).toBeVisible()

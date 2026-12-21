@@ -1,7 +1,8 @@
 'use client'
 
 import { useActionState } from 'react'
-import { updateSettingsAction, type SettingsState } from '@/lib/settings-actions'
+import type { FormState } from '@/lib/types'
+import { updateSettingsAction } from '@/lib/settings-actions'
 import FormField from '@/components/ui/FormField'
 import SubmitButton from '@/components/ui/SubmitButton'
 import FeedbackMessage from '@/components/ui/FeedbackMessage'
@@ -13,7 +14,7 @@ export default function SettingsForm({
   managerName: string
   managerDesc: string
 }) {
-  const [state, formAction] = useActionState(updateSettingsAction, {} as SettingsState)
+  const [state, formAction] = useActionState(updateSettingsAction, {} as FormState)
   return (
     <section className="page-section">
       <form action={formAction}>

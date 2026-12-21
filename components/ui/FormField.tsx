@@ -1,5 +1,4 @@
 import type { ComponentProps } from 'react'
-import styles from './FormField.module.css'
 
 type Props = ComponentProps<'input'> & { label: string; error?: string; id: string; multiline?: boolean }
 
@@ -11,7 +10,7 @@ export default function FormField({ label, error, id, multiline, ...props }: Pro
       [props['aria-describedby'], error && `${id}-error`].filter(Boolean).join(' ') || undefined,
   }
   return (
-    <div className={styles.field}>
+    <div className="field-group">
       <label htmlFor={id}>{label}</label>
       {multiline ? (
         <textarea

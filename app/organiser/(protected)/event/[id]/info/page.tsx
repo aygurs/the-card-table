@@ -4,9 +4,8 @@ import PageHero from '@/components/ui/PageHero'
 import BackLink from '@/components/ui/BackLink'
 import StatCard from '@/components/ui/StatCard'
 import { notFound } from 'next/navigation'
-import { getDb, queryOne } from '@/lib/db'
+import { findOwnedEvent } from '@/lib/events'
 import { requireOrganiserSession } from '@/lib/session'
-import type { Event } from '@/lib/types'
 
 type Props = {
   params: Promise<{ id: string }>
@@ -18,12 +17,8 @@ export const metadata: Metadata = { title: 'Event summary' }
 export default async function EventInfoPage({ params }: Props) {
   const { id } = await params
   const session = await requireOrganiserSession()
-  const db = getDb()
 
-  const event = await queryOne<Event>(db, 'SELECT * FROM events WHERE event_id = ? AND organiser_id = ?', [
-    id,
-    session.organiser_id,
-  ])
+  const event = await findOwnedEvent(id, session.organiser_id)
 
   if (!event) {
     notFound()

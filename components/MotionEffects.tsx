@@ -6,7 +6,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 
-/** Page entrances and gentle scroll reveals. Native scrolling remains available
+/** Smooth scrolling and gentle scroll reveals. Native scrolling remains available
  * on touch devices and when the visitor requests reduced motion. */
 export default function MotionEffects() {
   const pathname = usePathname()
@@ -33,7 +33,6 @@ export default function MotionEffects() {
   }, [])
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger)
     const motion = gsap.matchMedia()
     const frame = requestAnimationFrame(() => {
       motion.add('(prefers-reduced-motion: no-preference)', () => {

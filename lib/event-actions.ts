@@ -1,23 +1,18 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { revalidatePath } from 'next/cache'
-import { getDb, withTransaction, queryOne, execute } from '@/lib/db'
+import { revalidateEventPages } from '@/lib/revalidate-events'
+import { readFormValues } from '@/lib/form-values'
+import { findOwnedEvent } from '@/lib/events'
+import { findOrganiserProfile } from '@/lib/organisers'
+import { getDb, withTransaction, execute } from '@/lib/db'
 import { getSession } from '@/lib/session'
 import { eventSchema } from '@/lib/event-validation'
 import { TICKET_TYPES, today } from '@/lib/tickets'
-import type { Event, EventFormState } from '@/lib/types'
+import type { FormState } from '@/lib/types'
 
-function formValues(formData: FormData) {
-  return Object.fromEntries(
-    [...formData.entries()].filter(
-      (entry): entry is [string, string] => typeof entry[1] === 'string' && !entry[0].startsWith('$ACTION'),
-    ),
-  )
-}
-
-function validationError(formData: FormData, error: string): EventFormState {
-  return { error, values: formValues(formData) }
+function validationError(formData: FormData, error: string): FormState {
+  return { error, values: readFormValues(formData) }
 }
 
 function databaseError(error: unknown) {
@@ -28,15 +23,12 @@ function databaseError(error: unknown) {
   return 'Unable to save the event. Please try again.'
 }
 
-export async function createEventAction(
-  _prevState: EventFormState,
-  formData: FormData,
-): Promise<EventFormState> {
+export async function createEventAction(_prevState: FormState, formData: FormData): Promise<FormState> {
   const session = await getSession()
   const organiserId = session.organiser_id
   if (!organiserId) return validationError(formData, 'Please log in again.')
 
-  const parsed = eventSchema.safeParse(Object.fromEntries(formData))
+  const parsed = eventSchema.safeParse(readFormValues(formData))
   if (!parsed.success) return validationError(formData, parsed.error.issues[0].message)
   const data = parsed.data
   const published = data.action === 'publish' ? 1 : 0
@@ -44,11 +36,7 @@ export async function createEventAction(
 
   try {
     const db = getDb()
-    const organiser = await queryOne<{ event_manager_name: string }>(
-      db,
-      'SELECT event_manager_name FROM organisers WHERE organiser_id = ?',
-      [organiserId],
-    )
+    const organiser = await findOrganiserProfile(organiserId)
     if (!organiser) return validationError(formData, 'Organiser profile not found. Please log in again.')
 
     await execute(
@@ -88,21 +76,20 @@ export async function createEventAction(
   } catch (error) {
     return validationError(formData, databaseError(error))
   }
-  revalidatePath('/')
-  revalidatePath('/attendee/home')
+  revalidateEventPages()
   redirect('/organiser/home')
 }
 
 export async function updateEventAction(
   eventId: number,
-  _prevState: EventFormState,
+  _prevState: FormState,
   formData: FormData,
-): Promise<EventFormState> {
+): Promise<FormState> {
   const session = await getSession()
   const organiserId = session.organiser_id
   if (!organiserId) return validationError(formData, 'Please log in again.')
 
-  const parsed = eventSchema.safeParse(Object.fromEntries(formData))
+  const parsed = eventSchema.safeParse(readFormValues(formData))
   if (!parsed.success) return validationError(formData, parsed.error.issues[0].message)
   const data = parsed.data
   const published = data.action === 'publish' ? 1 : 0
@@ -110,11 +97,7 @@ export async function updateEventAction(
 
   try {
     const result = await withTransaction(async (db) => {
-      const existing = await queryOne<Event>(
-        db,
-        'SELECT * FROM events WHERE event_id = ? AND organiser_id = ?',
-        [eventId, organiserId],
-      )
+      const existing = await findOwnedEvent(eventId, organiserId, db)
       if (!existing) return 'Event not found or you do not have permission to edit it.'
 
       for (const { key, label } of TICKET_TYPES) {
@@ -161,29 +144,23 @@ export async function updateEventAction(
     return validationError(formData, databaseError(error))
   }
 
-  revalidatePath('/')
-  revalidatePath('/attendee/home')
-  revalidatePath(`/attendee/event/${eventId}`)
+  revalidateEventPages(eventId)
   redirect('/organiser/home')
 }
 
 // Publish the stored draft without trusting event details from the browser.
 export async function publishDraftAction(
   eventId: number,
-  _prevState: EventFormState,
+  _prevState: FormState,
   _formData: FormData,
-): Promise<EventFormState> {
+): Promise<FormState> {
   const session = await getSession()
   const organiserId = session.organiser_id
   if (!organiserId) return { error: 'Please log in again.' }
 
   try {
     const error = await withTransaction(async (db) => {
-      const event = await queryOne<Event>(
-        db,
-        'SELECT * FROM events WHERE event_id = ? AND organiser_id = ?',
-        [eventId, organiserId],
-      )
+      const event = await findOwnedEvent(eventId, organiserId, db)
       if (!event) return 'Event not found or you do not have permission to publish it.'
       if (event.is_published) return null
 
@@ -219,18 +196,15 @@ export async function publishDraftAction(
     return { error: databaseError(error) }
   }
 
-  revalidatePath('/')
-  revalidatePath('/attendee/home')
-  revalidatePath('/organiser/home')
-  revalidatePath(`/attendee/event/${eventId}`)
+  revalidateEventPages(eventId)
   return {}
 }
 
 export async function deleteEventAction(
   eventId: number,
-  _prevState: EventFormState,
+  _prevState: FormState,
   _formData: FormData,
-): Promise<EventFormState> {
+): Promise<FormState> {
   const session = await getSession()
   const organiserId = session.organiser_id
   if (!organiserId) return { error: 'Please log in again.' }
@@ -244,8 +218,6 @@ export async function deleteEventAction(
   } catch (error) {
     return { error: databaseError(error) }
   }
-  revalidatePath('/')
-  revalidatePath('/attendee/home')
-  revalidatePath(`/attendee/event/${eventId}`)
+  revalidateEventPages(eventId)
   redirect('/organiser/home')
 }

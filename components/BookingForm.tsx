@@ -3,13 +3,13 @@
 import { useActionState, useEffect, useState } from 'react'
 import { bookEventAction } from '@/lib/booking-actions'
 import { TICKET_TYPES, ticketsLeft, formatPrice, eventStatus } from '@/lib/tickets'
-import type { Event, BookingState } from '@/lib/types'
+import type { Event, FormState } from '@/lib/types'
 import FormField from './ui/FormField'
 import SubmitButton from './ui/SubmitButton'
 import FeedbackMessage from './ui/FeedbackMessage'
 
 export default function BookingForm({ event }: { event: Event }) {
-  const [state, formAction] = useActionState(bookEventAction.bind(null, event.event_id), {} as BookingState)
+  const [state, formAction] = useActionState(bookEventAction.bind(null, event.event_id), {} as FormState)
   const [quantities, setQuantities] = useState<Record<string, number>>({})
   const status = eventStatus(event)
   const total = TICKET_TYPES.reduce(

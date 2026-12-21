@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation'
 import bcrypt from 'bcryptjs'
 import { getDb, queryOne, execute } from '@/lib/db'
 import { getSession } from '@/lib/session'
+import { readFormValues } from '@/lib/form-values'
+import type { FormState } from '@/lib/types'
 
 // ============================================================
 // VALIDATION SCHEMAS
@@ -34,29 +36,22 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required.'),
 })
 
-// State types for these actions
-export type AuthState = {
-  errors?: Partial<Record<string, string[]>>
-  error?: string
-  success?: string
-  formData?: { username?: string; eventName?: string; eventDesc?: string }
-}
-
 // ============================================================
 // CREATE ACCOUNT
 // ============================================================
 
-export async function createAccountAction(prevState: AuthState, formData: FormData): Promise<AuthState> {
+export async function createAccountAction(_prevState: FormState, formData: FormData): Promise<FormState> {
   // Validate the submitted form data
-  const result = createAccountSchema.safeParse(Object.fromEntries(formData))
+  const values = readFormValues(formData)
+  const result = createAccountSchema.safeParse(values)
 
   if (!result.success) {
     return {
-      errors: result.error.flatten().fieldErrors,
-      formData: {
-        username: formData.get('username') as string,
-        eventName: formData.get('eventName') as string,
-        eventDesc: formData.get('eventDesc') as string,
+      fieldErrors: result.error.flatten().fieldErrors,
+      values: {
+        username: values.username,
+        eventName: values.eventName,
+        eventDesc: values.eventDesc,
       },
     }
   }
@@ -66,11 +61,9 @@ export async function createAccountAction(prevState: AuthState, formData: FormDa
   // Hash the password before storing it
   const hashedPassword = await bcrypt.hash(password, 10)
 
-  const db = getDb()
-
   try {
     await execute(
-      db,
+      getDb(),
       'INSERT INTO organisers (username, password, event_manager_name, event_manager_desc) VALUES (?, ?, ?, ?)',
       [username, hashedPassword, eventName, eventDesc],
     )
@@ -80,14 +73,14 @@ export async function createAccountAction(prevState: AuthState, formData: FormDa
     if (message.includes('UNIQUE constraint failed')) {
       return {
         error: 'That username is already taken. Please choose another.',
-        formData: { username, eventName, eventDesc },
+        values: { username, eventName, eventDesc },
       }
     }
 
     console.error('Account creation failed:', err)
     return {
       error: 'Unable to create your account. Please try again.',
-      formData: { username, eventName, eventDesc },
+      values: { username, eventName, eventDesc },
     }
   }
 
@@ -98,12 +91,12 @@ export async function createAccountAction(prevState: AuthState, formData: FormDa
 // LOGIN
 // ============================================================
 
-export async function loginAction(prevState: AuthState, formData: FormData): Promise<AuthState> {
+export async function loginAction(_prevState: FormState, formData: FormData): Promise<FormState> {
   // Validate the submitted form data
-  const result = loginSchema.safeParse(Object.fromEntries(formData))
+  const result = loginSchema.safeParse(readFormValues(formData))
 
   if (!result.success) {
-    return { errors: result.error.flatten().fieldErrors }
+    return { fieldErrors: result.error.flatten().fieldErrors }
   }
 
   const { username, password } = result.data
@@ -113,29 +106,23 @@ export async function loginAction(prevState: AuthState, formData: FormData): Pro
   // Look up the organiser by username
   const organiser = await queryOne<{
     organiser_id: number
-    username: string
     password: string
-    event_manager_name: string
-    event_manager_desc: string
-  }>(db, 'SELECT * FROM organisers WHERE username = ?', [username])
+  }>(db, 'SELECT organiser_id, password FROM organisers WHERE username = ?', [username])
 
   if (!organiser) {
-    return { error: 'Invalid username or password.', formData: { username } }
+    return { error: 'Invalid username or password.', values: { username } }
   }
 
   // Check if the entered password matches the stored hash
   const passwordMatches = await bcrypt.compare(password, organiser.password)
 
   if (!passwordMatches) {
-    return { error: 'Invalid username or password.', formData: { username } }
+    return { error: 'Invalid username or password.', values: { username } }
   }
 
   // Store the organiser's data in the session cookie
   const session = await getSession()
   session.organiser_id = organiser.organiser_id
-  session.username = organiser.username
-  session.managerName = organiser.event_manager_name
-  session.managerDesc = organiser.event_manager_desc
   await session.save()
 
   redirect('/organiser/home')

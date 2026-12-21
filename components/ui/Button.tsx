@@ -11,7 +11,6 @@ type LinkButtonProps = {
   href: string
   children: ReactNode
   variant?: Variant
-  current?: boolean
   ariaLabel?: string
 }
 
@@ -36,14 +35,9 @@ export function Button({
   )
 }
 
-export function LinkButton({ href, children, variant = 'primary', current, ariaLabel }: LinkButtonProps) {
+export function LinkButton({ href, children, variant = 'primary', ariaLabel }: LinkButtonProps) {
   return (
-    <Link
-      href={href}
-      aria-label={ariaLabel}
-      aria-current={current ? 'page' : undefined}
-      className={`${styles.button} ${styles[variant] ?? ''}`}
-    >
+    <Link href={href} aria-label={ariaLabel} className={`${styles.button} ${styles[variant] ?? ''}`}>
       <PendingLinkContent>{children}</PendingLinkContent>
     </Link>
   )

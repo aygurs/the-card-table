@@ -2,11 +2,10 @@ import type { Metadata } from 'next'
 import PageHero from '@/components/ui/PageHero'
 import BackLink from '@/components/ui/BackLink'
 import { notFound } from 'next/navigation'
-import { getDb, queryOne } from '@/lib/db'
+import { findOwnedEvent } from '@/lib/events'
 import { requireOrganiserSession } from '@/lib/session'
 import EventForm from '@/components/EventForm'
 import DeleteEventForm from '@/components/DeleteEventForm'
-import type { Event } from '@/lib/types'
 
 type Props = {
   params: Promise<{ id: string }>
@@ -18,13 +17,9 @@ export const metadata: Metadata = { title: 'Edit event' }
 export default async function EditEventPage({ params }: Props) {
   const { id } = await params
   const session = await requireOrganiserSession()
-  const db = getDb()
 
   // Only allow the event owner to edit it
-  const event = await queryOne<Event>(db, 'SELECT * FROM events WHERE event_id = ? AND organiser_id = ?', [
-    id,
-    session.organiser_id,
-  ])
+  const event = await findOwnedEvent(id, session.organiser_id)
 
   if (!event) {
     notFound()

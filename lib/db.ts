@@ -2,7 +2,7 @@ import 'server-only'
 import { createClient, type Client, type Transaction, type InArgs } from '@libsql/client'
 import { databaseConfig } from './db-config.mjs'
 
-type Queryable = Client | Transaction
+export type Queryable = Client | Transaction
 let client: Client | undefined
 let localQueue: Promise<unknown> = Promise.resolve()
 let local = false

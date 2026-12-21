@@ -10,7 +10,7 @@ export type Event = {
   event_manager_name: string
   date_of_event: string
   date_published: string | null
-  date_created: string
+  date_created: string | null
   date_last_modified: string | null
   is_published: number
   kids_go_free: number
@@ -32,32 +32,11 @@ export type Event = {
   disabled_price: number
 }
 
-// The state returned by event create/edit server actions.
-// On error we pass values back so the form can repopulate them.
-export type EventFormState = {
-  error?: string
-  values?: {
-    name?: string
-    description?: string
-    location?: string
-    date?: string
-    adultQty?: string
-    adultPrice?: string
-    seniorQty?: string
-    seniorPrice?: string
-    childQty?: string
-    childPrice?: string
-    studentQty?: string
-    studentPrice?: string
-    disabledQty?: string
-    disabledPrice?: string
-    kidsFree?: string
-    freeAge?: string
-  }
-}
+// Event read models use the latest organiser profile without migrating the database.
+export type EventWithOrganiser = Event & { event_manager_desc: string }
 
-// The state returned by the booking server action
-export type BookingState = {
+// Shared response shape for server-side form actions.
+export type FormState = {
   values?: Record<string, string>
   success?: string
   error?: string

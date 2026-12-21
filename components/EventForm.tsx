@@ -3,19 +3,17 @@
 import { useActionState, useState } from 'react'
 import { createEventAction, updateEventAction } from '@/lib/event-actions'
 import { TICKET_TYPES } from '@/lib/tickets'
-import type { Event, EventFormState } from '@/lib/types'
+import type { Event, FormState } from '@/lib/types'
 import FormField from './ui/FormField'
 import SubmitButton from './ui/SubmitButton'
 import FeedbackMessage from './ui/FeedbackMessage'
 
 export default function EventForm({ event }: { event?: Event }) {
   const action = event ? updateEventAction.bind(null, event.event_id) : createEventAction
-  const [state, formAction] = useActionState(action, {} as EventFormState)
+  const [state, formAction] = useActionState(action, {} as FormState)
   const [kidsFree, setKidsFree] = useState(event?.kids_go_free === 1 ? 'Y' : 'N')
-  const value = (
-    field: keyof NonNullable<EventFormState['values']>,
-    original: string | number | null | undefined = '',
-  ) => state.values?.[field] ?? String(original ?? '')
+  const value = (field: string, original: string | number | null | undefined = '') =>
+    state.values?.[field] ?? String(original ?? '')
 
   return (
     <section className="page-section">

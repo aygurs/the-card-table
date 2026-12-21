@@ -6,9 +6,6 @@ import { cookies } from 'next/headers'
 // The shape of data we store in the encrypted session cookie
 export type SessionData = {
   organiser_id?: number
-  username?: string
-  managerName?: string
-  managerDesc?: string
 }
 
 const SESSION_OPTIONS = {
@@ -47,5 +44,5 @@ export async function hasOrganiserSession() {
 export async function requireOrganiserSession() {
   const session = await getSession()
   if (!session.organiser_id) redirect('/organiser/login')
-  return { ...session, organiser_id: session.organiser_id }
+  return { organiser_id: session.organiser_id }
 }

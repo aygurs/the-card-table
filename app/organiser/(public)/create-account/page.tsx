@@ -1,7 +1,8 @@
 'use client'
 
 import { useActionState } from 'react'
-import { createAccountAction, type AuthState } from '@/lib/auth-actions'
+import type { FormState } from '@/lib/types'
+import { createAccountAction } from '@/lib/auth-actions'
 import PageHero from '@/components/ui/PageHero'
 import FormField from '@/components/ui/FormField'
 import SubmitButton from '@/components/ui/SubmitButton'
@@ -9,7 +10,7 @@ import FeedbackMessage from '@/components/ui/FeedbackMessage'
 import { LinkButton } from '@/components/ui/Button'
 
 export default function CreateAccountPage() {
-  const [state, formAction] = useActionState(createAccountAction, {} as AuthState)
+  const [state, formAction] = useActionState(createAccountAction, {} as FormState)
   return (
     <main id="main-content" tabIndex={-1} className="form-shell">
       <PageHero
@@ -29,8 +30,8 @@ export default function CreateAccountPage() {
               name="username"
               autoComplete="username"
               maxLength={15}
-              defaultValue={state.formData?.username}
-              error={state.errors?.username?.[0]}
+              defaultValue={state.values?.username}
+              error={state.fieldErrors?.username?.[0]}
               required
             />
             <FormField
@@ -41,7 +42,7 @@ export default function CreateAccountPage() {
               autoComplete="new-password"
               minLength={6}
               aria-describedby="password-help"
-              error={state.errors?.password?.[0]}
+              error={state.fieldErrors?.password?.[0]}
               required
             />
           </div>
@@ -54,8 +55,8 @@ export default function CreateAccountPage() {
             name="eventName"
             type="text"
             maxLength={120}
-            defaultValue={state.formData?.eventName}
-            error={state.errors?.eventName?.[0]}
+            defaultValue={state.values?.eventName}
+            error={state.fieldErrors?.eventName?.[0]}
             required
           />
           <FormField
@@ -64,8 +65,8 @@ export default function CreateAccountPage() {
             name="eventDesc"
             multiline
             maxLength={500}
-            defaultValue={state.formData?.eventDesc}
-            error={state.errors?.eventDesc?.[0]}
+            defaultValue={state.values?.eventDesc}
+            error={state.fieldErrors?.eventDesc?.[0]}
             required
           />
           <div className="form-actions">

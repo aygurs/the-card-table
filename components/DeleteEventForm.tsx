@@ -4,10 +4,10 @@ import { useActionState } from 'react'
 import { deleteEventAction } from '@/lib/event-actions'
 import SubmitButton from './ui/SubmitButton'
 import FeedbackMessage from './ui/FeedbackMessage'
-import type { EventFormState } from '@/lib/types'
+import type { FormState } from '@/lib/types'
 
 export default function DeleteEventForm({ eventId }: { eventId: number }) {
-  const [state, formAction] = useActionState(deleteEventAction.bind(null, eventId), {} as EventFormState)
+  const [state, formAction] = useActionState(deleteEventAction.bind(null, eventId), {} as FormState)
   return (
     <form
       action={formAction}
