@@ -8,6 +8,29 @@ test('public events have an empty state on a fresh database', async ({ page }) =
   await expect(page.getByText('No events available right now.')).toBeVisible()
 })
 
+test('keyboard search shows a stable pending button without an outline around the page', async ({ page }) => {
+  await page.goto('/attendee/home')
+  const search = page.getByRole('button', { name: /Search/ })
+  const initial = await search.boundingBox()
+  await page.route(/\/attendee\/home\?.*q=missing-card/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await route.continue()
+  })
+  const query = page.getByLabel('Event or game')
+  await query.fill('missing-card')
+  await query.press('Enter')
+  await expect(search).toHaveAttribute('aria-busy', 'true')
+  await expect(search).toBeDisabled()
+  await expect(search.locator('[data-pending="true"]')).toBeVisible()
+  const pending = await search.boundingBox()
+  expect(pending?.width).toBe(initial?.width)
+  expect(pending?.height).toBe(initial?.height)
+  await expect(page.getByText('No matching events.')).toBeVisible()
+  await expect(page.locator('main')).toHaveCSS('outline-style', 'none')
+  await expect(search).toBeEnabled()
+  await expect(query).toHaveValue('missing-card')
+})
+
 test('landing page stays within the mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
@@ -18,7 +41,9 @@ test('landing page stays within the mobile viewport', async ({ page }) => {
   }
 })
 
-test('organiser can create and edit an event, and an attendee can book it', async ({ page }) => {
+test('organiser can publish a draft, edit and view an event, and an attendee can book it', async ({
+  page,
+}) => {
   const username = 'user' + Date.now().toString().slice(-10)
   const eventName = 'League ' + username
   await page.goto('/organiser/create-account')
@@ -55,8 +80,35 @@ test('organiser can create and edit an event, and an attendee can book it', asyn
   await page.getByLabel('Location of Event').fill('Milton Keynes')
   await page.getByRole('group', { name: 'Adult Tickets' }).getByLabel('Quantity').fill('2')
   await page.getByRole('group', { name: 'Adult Tickets' }).getByLabel('Price (£)').fill('5')
-  await page.getByRole('button', { name: 'Publish' }).click()
+  await page.route('**/organiser/event/new', async (route) => {
+    if (route.request().method() === 'POST') await new Promise((resolve) => setTimeout(resolve, 1000))
+    await route.continue()
+  })
+  const saveDraft = page.getByRole('button', { name: /Save as draft/ })
+  await saveDraft.click()
+  await expect(saveDraft).toHaveAttribute('aria-busy', 'true')
+  const publish = page.getByRole('button', { name: 'Publish' })
+  await expect(publish).toBeDisabled()
+  await expect(publish).not.toHaveAttribute('aria-busy', 'true')
   await expect(page).toHaveURL(/organiser\/home/)
+  const draft = page
+    .getByRole('region', { name: 'Draft events' })
+    .getByRole('article')
+    .filter({ hasText: eventName })
+  await expect(draft).toBeVisible()
+  const editBox = await draft.getByRole('link', { name: 'Edit' }).boundingBox()
+  const publishBox = await draft.getByRole('button', { name: 'Publish' }).boundingBox()
+  const deleteBox = await draft.getByRole('button', { name: 'Delete event' }).boundingBox()
+  expect(editBox!.y).toBeLessThan(publishBox!.y)
+  expect(publishBox!.y).toBeCloseTo(deleteBox!.y, 0)
+  await draft.getByRole('button', { name: 'Publish' }).click()
+  await expect(
+    page
+      .getByRole('region', { name: 'Published events' })
+      .getByRole('article')
+      .filter({ hasText: eventName }),
+  ).toBeVisible()
+  await expect(draft).toHaveCount(0)
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.setViewportSize({ width: 375, height: 812 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
@@ -74,6 +126,15 @@ test('organiser can create and edit an event, and an attendee can book it', asyn
   await expect(page.getByRole('link', { name: eventName, exact: true })).toBeVisible()
   await page.getByRole('navigation').getByRole('link', { name: 'Organiser home' }).click()
   const card = page.getByRole('article').filter({ hasText: eventName })
+  const infoBox = await card.getByRole('link', { name: 'Info for' }).boundingBox()
+  const viewBox = await card.getByRole('link', { name: 'View event' }).boundingBox()
+  const deletePublished = await card.getByRole('button', { name: 'Delete event' }).boundingBox()
+  expect(infoBox!.y).toBeLessThan(viewBox!.y)
+  expect(viewBox!.y).toBeCloseTo(deletePublished!.y, 0)
+  await card.getByRole('link', { name: 'Info for' }).click()
+  await expect(page.getByRole('heading', { name: 'Tickets summary' })).toBeVisible()
+  await page.getByRole('link', { name: 'Back to organiser home' }).click()
+  await expect(page).toHaveURL(/organiser\/home/)
   await card.getByRole('link', { name: 'Edit' }).click()
   await expect(page.getByLabel('Event Name')).toHaveValue(eventName)
   await expect(page.getByLabel('Event Description')).toHaveValue('A card game event')
@@ -83,7 +144,7 @@ test('organiser can create and edit an event, and an attendee can book it', asyn
   await page
     .getByRole('article')
     .filter({ hasText: eventName })
-    .getByRole('link', { name: 'View page' })
+    .getByRole('link', { name: 'View event' })
     .click()
   await expect(page).toHaveURL(/attendee\/event\//)
   await expect(page.getByRole('heading', { name: 'Book your tickets' })).toBeVisible()
@@ -94,6 +155,10 @@ test('organiser can create and edit an event, and an attendee can book it', asyn
   await page.setViewportSize({ width: 375, height: 812 })
   await page.evaluate(() => window.scrollTo(0, 0))
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  for (const label of ['Senior tickets', 'Child tickets', 'Student tickets', 'Disabled tickets']) {
+    await expect(page.getByRole('spinbutton', { name: label })).toBeDisabled()
+  }
+  await expect(page.getByRole('spinbutton', { name: 'Adult tickets' })).toBeEnabled()
   await page.getByLabel('Adult Tickets').fill('1')
   await page.getByLabel('Your Name').fill('Test attendee')
   await page.getByLabel('Your Email').fill(username + '@example.com')

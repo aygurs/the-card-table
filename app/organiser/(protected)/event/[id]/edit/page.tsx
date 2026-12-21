@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import PageHero from '@/components/ui/PageHero'
+import BackLink from '@/components/ui/BackLink'
 import { notFound } from 'next/navigation'
 import { getDb, queryOne } from '@/lib/db'
 import { requireOrganiserSession } from '@/lib/session'
@@ -31,6 +32,7 @@ export default async function EditEventPage({ params }: Props) {
 
   return (
     <main id="main-content" tabIndex={-1} className="form-shell">
+      <BackLink href="/organiser/home" label="Back to organiser home" />
       <PageHero
         title="Update your event."
         description="Change the event details, adjust ticket quantities or update the status."

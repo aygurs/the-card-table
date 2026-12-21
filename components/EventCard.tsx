@@ -2,6 +2,7 @@ import type { Event } from '@/lib/types'
 import { eventStatus, formatDate } from '@/lib/tickets'
 import { LinkButton } from './ui/Button'
 import DeleteEventForm from './DeleteEventForm'
+import PublishEventForm from './PublishEventForm'
 
 export default function EventCard({ event, organiser = false }: { event: Event; organiser?: boolean }) {
   const status = eventStatus(event)
@@ -35,9 +36,9 @@ export default function EventCard({ event, organiser = false }: { event: Event; 
           </p>
         )}
       </div>
-      <div className="card-actions">
+      <footer className="event-card-actions">
         {organiser && (
-          <>
+          <div className="card-actions">
             <LinkButton
               href={`/organiser/event/${event.event_id}/edit`}
               variant="secondary"
@@ -52,15 +53,18 @@ export default function EventCard({ event, organiser = false }: { event: Event; 
             >
               Info
             </LinkButton>
-          </>
+          </div>
         )}
-        {Boolean(event.is_published) && (
-          <LinkButton href={`/attendee/event/${event.event_id}`}>
-            {organiser || status.label !== 'Open' ? 'View page' : 'View and book'}
-          </LinkButton>
-        )}
-      </div>
-      {organiser && <DeleteEventForm eventId={event.event_id} />}
+        <div className="card-actions">
+          {organiser && !event.is_published && <PublishEventForm eventId={event.event_id} />}
+          {Boolean(event.is_published) && (
+            <LinkButton href={`/attendee/event/${event.event_id}`}>
+              {organiser || status.label !== 'Open' ? 'View event' : 'View and book'}
+            </LinkButton>
+          )}
+          {organiser && <DeleteEventForm eventId={event.event_id} />}
+        </div>
+      </footer>
     </article>
   )
 }

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { eventSchema } from '@/lib/event-validation'
 import { bookEventAction } from '@/lib/booking-actions'
-import { updateEventAction } from '@/lib/event-actions'
+import { publishDraftAction, updateEventAction } from '@/lib/event-actions'
 import { getDb, queryOne } from '@/lib/db'
 import type { Event } from '@/lib/types'
 import { eventStatus } from '@/lib/tickets'
@@ -188,6 +188,44 @@ describe('booking and event integrity', () => {
     await db.execute('DELETE FROM events WHERE event_id = 2')
     expect(await queryOne(db, 'SELECT COUNT(*) AS count FROM bookings WHERE event_id = 2')).toEqual({
       count: 0,
+    })
+  })
+})
+
+describe('dashboard draft publishing', () => {
+  it('publishes an owned draft and preserves its first publication date on repeat requests', async () => {
+    await db.execute('UPDATE events SET is_published = 0, date_published = ? WHERE event_id = 1', [
+      '2025-01-01',
+    ])
+    expect(await publishDraftAction(1, {}, new FormData())).toEqual({})
+    expect(await queryOne(db, 'SELECT is_published, date_published FROM events WHERE event_id = 1')).toEqual({
+      is_published: 1,
+      date_published: '2025-01-01',
+    })
+    expect(await publishDraftAction(1, {}, new FormData())).toEqual({})
+  })
+
+  it('rejects drafts with a past date or no ticket quantities', async () => {
+    await db.execute("UPDATE events SET is_published = 0, date_of_event = '2000-01-01' WHERE event_id = 1")
+    expect((await publishDraftAction(1, {}, new FormData())).error).toContain('future')
+    await db.execute(
+      'UPDATE events SET date_of_event = ? , adult_qty = 0, adult_sold = 0 WHERE event_id = 1',
+      [future],
+    )
+    expect((await publishDraftAction(1, {}, new FormData())).error).toContain('ticket quantity')
+    expect(await queryOne(db, 'SELECT is_published FROM events WHERE event_id = 1')).toEqual({
+      is_published: 0,
+    })
+  })
+
+  it('does not publish another organiser’s draft', async () => {
+    await db.execute(
+      "INSERT INTO organisers (username,password,event_manager_name,event_manager_desc) VALUES ('other','test','Other','Test')",
+    )
+    await db.execute('UPDATE events SET organiser_id = 2, adult_qty = 1 WHERE event_id = 1')
+    expect((await publishDraftAction(1, {}, new FormData())).error).toContain('permission')
+    expect(await queryOne(db, 'SELECT is_published FROM events WHERE event_id = 1')).toEqual({
+      is_published: 0,
     })
   })
 })

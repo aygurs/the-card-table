@@ -88,6 +88,7 @@ export async function createEventAction(
   } catch (error) {
     return validationError(formData, databaseError(error))
   }
+  revalidatePath('/')
   revalidatePath('/attendee/home')
   redirect('/organiser/home')
 }
@@ -160,9 +161,69 @@ export async function updateEventAction(
     return validationError(formData, databaseError(error))
   }
 
+  revalidatePath('/')
   revalidatePath('/attendee/home')
   revalidatePath(`/attendee/event/${eventId}`)
   redirect('/organiser/home')
+}
+
+// Publish the stored draft without trusting event details from the browser.
+export async function publishDraftAction(
+  eventId: number,
+  _prevState: EventFormState,
+  _formData: FormData,
+): Promise<EventFormState> {
+  const session = await getSession()
+  const organiserId = session.organiser_id
+  if (!organiserId) return { error: 'Please log in again.' }
+
+  try {
+    const error = await withTransaction(async (db) => {
+      const event = await queryOne<Event>(
+        db,
+        'SELECT * FROM events WHERE event_id = ? AND organiser_id = ?',
+        [eventId, organiserId],
+      )
+      if (!event) return 'Event not found or you do not have permission to publish it.'
+      if (event.is_published) return null
+
+      const ticketValues = Object.fromEntries(
+        TICKET_TYPES.flatMap(({ key }) => [
+          [`${key}Qty`, String(event[`${key}_qty`])],
+          [`${key}Price`, String(event[`${key}_price`])],
+        ]),
+      )
+      const parsed = eventSchema.safeParse({
+        ...ticketValues,
+        name: event.event_name,
+        description: event.event_description,
+        location: event.event_location,
+        date: event.date_of_event,
+        kidsFree: event.kids_go_free ? 'Y' : 'N',
+        freeAge: String(event.free_kids_age_limit ?? ''),
+        action: 'publish',
+      })
+      if (!parsed.success) return `${parsed.error.issues[0].message} Edit the draft before publishing.`
+
+      const now = today()
+      await execute(
+        db,
+        `UPDATE events SET is_published = 1, date_published = COALESCE(date_published, ?),
+          date_last_modified = ? WHERE event_id = ? AND organiser_id = ? AND is_published = 0`,
+        [now, now, eventId, organiserId],
+      )
+      return null
+    })
+    if (error) return { error }
+  } catch (error) {
+    return { error: databaseError(error) }
+  }
+
+  revalidatePath('/')
+  revalidatePath('/attendee/home')
+  revalidatePath('/organiser/home')
+  revalidatePath(`/attendee/event/${eventId}`)
+  return {}
 }
 
 export async function deleteEventAction(
@@ -183,6 +244,7 @@ export async function deleteEventAction(
   } catch (error) {
     return { error: databaseError(error) }
   }
+  revalidatePath('/')
   revalidatePath('/attendee/home')
   revalidatePath(`/attendee/event/${eventId}`)
   redirect('/organiser/home')

@@ -11,6 +11,7 @@ export default function DeleteEventForm({ eventId }: { eventId: number }) {
   return (
     <form
       action={formAction}
+      className="event-action-form"
       onSubmit={(e) => {
         if (!confirm('Delete this event and its bookings? This cannot be undone.')) e.preventDefault()
       }}

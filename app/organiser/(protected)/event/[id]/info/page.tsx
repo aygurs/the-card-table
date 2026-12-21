@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { TICKET_TYPES, formatPrice } from '@/lib/tickets'
 import PageHero from '@/components/ui/PageHero'
+import BackLink from '@/components/ui/BackLink'
 import StatCard from '@/components/ui/StatCard'
 import { notFound } from 'next/navigation'
 import { getDb, queryOne } from '@/lib/db'
@@ -38,6 +39,7 @@ export default async function EventInfoPage({ params }: Props) {
 
   return (
     <main id="main-content" tabIndex={-1} className="form-shell">
+      <BackLink href="/organiser/home" label="Back to organiser home" />
       <PageHero
         title={event.event_name}
         description={

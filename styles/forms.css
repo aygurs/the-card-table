@@ -116,8 +116,21 @@ fieldset legend {
   font-weight: 600;
 }
 
-.ticket-row input {
+.ticket-row input[type='number'] {
+  appearance: textfield;
   text-align: center;
+}
+.ticket-row input[type='number']::-webkit-inner-spin-button,
+.ticket-row input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.ticket-row input:disabled {
+  background: var(--surface-muted);
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 1;
 }
 
 .ticket-summary-grid p {

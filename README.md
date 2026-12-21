@@ -51,7 +51,7 @@ Please use made-up details when exploring the demo. It isn't a real ticketing se
 ### For organisers
 
 - Create an account and sign in to your own dashboard.
-- Create, edit, publish and delete events, or save them as drafts.
+- Create, edit, publish and delete events, or save them as drafts and publish straight from the dashboard.
 - Set up different ticket types, prices and quantities.
 - Set an optional age limit for free entry for children.
 - Keep track of bookings and how many tickets are left.

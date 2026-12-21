@@ -40,17 +40,6 @@ export default function MotionEffects() {
         const main = document.querySelector('main#main-content')
         if (!main || pathname !== '/') return
 
-        gsap.fromTo(
-          main,
-          { y: 7 },
-          {
-            y: 0,
-            duration: 0.35,
-            ease: 'power2.out',
-            clearProps: 'transform',
-          },
-        )
-
         // Only content groups below the fold reveal on scroll. Avoid animating
         // individual form fields, interactive controls or the sticky navigation.
         const groups = main.querySelectorAll<HTMLElement>('.host-section')

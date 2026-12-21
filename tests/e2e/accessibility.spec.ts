@@ -7,6 +7,7 @@ test('keyboard skip link moves focus to the main content', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('main')).toBeFocused()
+  await expect(page.locator('main')).toHaveCSS('outline-style', 'solid')
 })
 
 for (const route of ['/', '/attendee/home', '/organiser/login', '/organiser/create-account']) {

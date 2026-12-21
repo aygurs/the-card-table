@@ -71,7 +71,12 @@ a {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
+/* Route changes can move focus to main; only outline explicit skip-link targets. */
 main:focus {
+  outline: none;
+}
+main:target:focus-visible {
+  outline: 3px solid var(--focus);
   outline-offset: -3px;
 }
 .text-link {

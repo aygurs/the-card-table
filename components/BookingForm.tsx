@@ -58,10 +58,11 @@ export default function BookingForm({ event }: { event: Event }) {
                         [key]: Math.max(0, Math.min(left, Number(e.target.value) || 0)),
                       }))
                     }
-                    readOnly={left === 0}
+                    disabled={left === 0}
                     aria-invalid={Boolean(state.fieldErrors?.[field])}
                     aria-describedby={state.fieldErrors?.[field] ? `${field}-error` : undefined}
                   />
+                  {left === 0 && <input type="hidden" name={field} value="0" />}
                   {state.fieldErrors?.[field] && (
                     <p className="error-text" role="alert" id={`${field}-error`}>
                       {state.fieldErrors[field][0]}
